@@ -5,10 +5,12 @@
 
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { UnitOptions } from "../../components/UnitOptions";
 import { Button, ConfidenceBadge, EditButton, ErrorBox, ReasonList } from "../../components/ui";
 import { useApp } from "../../data/context";
 import type { ClassificationField, DocumentRow } from "../../data/types";
 import { academicYears, FIELD_VOCAB, type Labels } from "../../lib/labels";
+import { filterGroups } from "../../lib/unitGroups";
 
 const input =
   "w-full rounded-lg border border-line-strong bg-sheet px-2 py-1.5 text-sm focus:border-pen focus:outline-none";
@@ -231,9 +233,7 @@ function FieldForm(props: {
 
   let control: ReactNode;
   if (field === "unit") {
-    const units = labels.units
-      .filter((u) => u.institution === institution)
-      .sort((a, b) => a.name.localeCompare(b.name, "pt"));
+    const groups = filterGroups(labels.unitGroups, (u) => u.institution === institution);
     control = (
       <div className="space-y-2">
         {institutions.length > 1 && (
@@ -259,11 +259,7 @@ function FieldForm(props: {
           <span className="block text-xs text-muted">{t("fields.unit")}</span>
           <select className={input} value={value} onChange={(e) => setValue(e.target.value)}>
             <option value="">{t("review.choose")}</option>
-            {units.map((u) => (
-              <option key={u.key} value={u.key}>
-                {labels.unit(u.key)}
-              </option>
-            ))}
+            <UnitOptions groups={groups} label={labels.unit} />
           </select>
         </label>
         {props.field === "institution" && (

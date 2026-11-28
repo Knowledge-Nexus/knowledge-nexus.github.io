@@ -193,7 +193,12 @@ test("biblioteca, documento, pesquisa e revisão", async ({ page }) => {
   // Quem espera por uma cadeira que falta no catálogo é avisado logo no separador.
   await expect(page.getByText(/espera por uma cadeira que ainda não existe/)).toBeVisible();
   await page.getByRole("button", { name: "grafos_ficha2.pdf" }).click();
-  await page.getByLabel("Cadeira", { exact: true }).selectOption("ufe/fg");
+  // As cadeiras aparecem agrupadas pelo curso (o nome sem o grau).
+  const unitSelect = page.getByLabel("Cadeira", { exact: true });
+  await expect(
+    unitSelect.locator('optgroup[label="Engenharia Informática"] option[value="ufe/fg"]'),
+  ).toHaveCount(1);
+  await unitSelect.selectOption("ufe/fg");
   await page.getByLabel("Tipo", { exact: true }).selectOption("fichas-exercicios");
   await page.getByRole("button", { name: "Confirmar e arrumar" }).click();
   await expect(page.getByText("Correcção enviada.")).toBeVisible();

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { UnitOptions } from "../../components/UnitOptions";
 import { Badge, Card, Empty, ErrorBox, PageHeader, Spinner } from "../../components/ui";
 import { useApp, useSearchIndex } from "../../data/context";
 import { splitSnippet } from "../../data/sqlite/search";
@@ -53,11 +54,7 @@ export function SearchPage() {
           aria-label={t("search.any_unit")}
         >
           <option value="">{t("search.any_unit")}</option>
-          {labels.units.map((u) => (
-            <option key={u.key} value={u.key}>
-              {labels.unit(u.key)}
-            </option>
-          ))}
+          <UnitOptions groups={labels.unitGroups} label={labels.unit} />
         </select>
         <select
           className={select}

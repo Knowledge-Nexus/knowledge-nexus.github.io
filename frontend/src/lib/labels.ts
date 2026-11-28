@@ -1,9 +1,10 @@
-// Rótulos legíveis para valores de classificação (UCs e vocabulários vêm do índice).
+// Rótulos legíveis para valores de classificação (cadeiras e vocabulários vêm do índice).
 
 import { useMemo } from "react";
 import type { MetaIndex } from "../data/sqlite/queries";
 import type { ClassificationField, UnitRow, VocabKind, VocabTerm } from "../data/types";
 import i18n from "../i18n";
+import { type UnitGroup, unitGroups } from "./unitGroups";
 
 export const FIELD_VOCAB: Partial<Record<ClassificationField, VocabKind>> = {
   document_type: "document_types",
@@ -15,6 +16,8 @@ export const FIELD_VOCAB: Partial<Record<ClassificationField, VocabKind>> = {
 
 export interface Labels {
   units: UnitRow[];
+  /** As cadeiras agrupadas pelo curso (para as listas de escolha). */
+  unitGroups: UnitGroup[];
   vocab: Record<VocabKind, VocabTerm[]>;
   unit: (key: string | null | undefined) => string;
   term: (kind: VocabKind, slug: string | null | undefined) => string;
@@ -55,7 +58,14 @@ export function useLabels(meta: MetaIndex | null): Labels {
       if (Array.isArray(raw)) return raw.join(", ");
       return String(raw);
     };
-    return { units, vocab, unit, term, value };
+    const groups = unitGroups(
+      units,
+      meta?.courses() ?? [],
+      meta?.courseUnits() ?? [],
+      meta?.institutions() ?? [],
+      i18n.t("library.no_course"),
+    );
+    return { units, unitGroups: groups, vocab, unit, term, value };
   }, [meta]);
 }
 

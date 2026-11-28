@@ -714,9 +714,9 @@
     "semantic_hash": "58c88b15ed0db1db6201a0e0823c349a"
   },
   "frontend/src/features/document/DocumentFields.tsx": {
-    "mtime": 1795522043.5130582,
-    "seen": 1795522268.891,
-    "ast_hash": "c52543c56c9f705a70916364f54bc9d6",
+    "mtime": 1795898403.526035,
+    "seen": 1795898564.4830089,
+    "ast_hash": "44185db5a74baca5581b731cf7cf24d7",
     "semantic_hash": ""
   },
   "frontend/src/features/document/DocumentPage.tsx": {
@@ -810,10 +810,10 @@
     "semantic_hash": "1043211eb2a53fb800598f2f6260f62c"
   },
   "frontend/src/features/review/BulkReview.tsx": {
-    "mtime": 1793792930.3916874,
-    "seen": 1793819413.8467002,
-    "ast_hash": "f752a260081c534303f701eca522b248",
-    "semantic_hash": "f752a260081c534303f701eca522b248"
+    "mtime": 1795898420.4069834,
+    "seen": 1795898564.4830763,
+    "ast_hash": "ddfe9e16f51f64bb038a53f47641c680",
+    "semantic_hash": ""
   },
   "frontend/src/features/review/RemoveDocuments.tsx": {
     "mtime": 1795353340.4452963,
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "frontend/src/features/review/ReviewForm.tsx": {
-    "mtime": 1795353445.1849093,
-    "seen": 1795353740.3693347,
-    "ast_hash": "3fa15ca4359feb26e025e831d6377969",
+    "mtime": 1795898424.756627,
+    "seen": 1795898564.4830904,
+    "ast_hash": "37ce7bad84a7afbd5e24fcbd6698fc58",
     "semantic_hash": ""
   },
   "frontend/src/features/review/ReviewPage.tsx": {
@@ -834,10 +834,10 @@
     "semantic_hash": ""
   },
   "frontend/src/features/search/SearchPage.tsx": {
-    "mtime": 1793653940.752775,
-    "seen": 1793819413.846705,
-    "ast_hash": "3b75cefa067683cb2a5a86209990c700",
-    "semantic_hash": "3b75cefa067683cb2a5a86209990c700"
+    "mtime": 1795898403.5267441,
+    "seen": 1795898564.4830995,
+    "ast_hash": "5d5a46c8773c24653b7ff1f4bc51e15a",
+    "semantic_hash": ""
   },
   "frontend/src/features/setup/AccessManager.tsx": {
     "mtime": 1793814636.7427938,
@@ -990,10 +990,10 @@
     "semantic_hash": "4f17a36ae06585408f172c7e73496a75"
   },
   "frontend/src/lib/labels.ts": {
-    "mtime": 1793653744.8494918,
-    "seen": 1793819413.8467336,
-    "ast_hash": "88c462e48c1e32eca627fb9468f81573",
-    "semantic_hash": "88c462e48c1e32eca627fb9468f81573"
+    "mtime": 1795898397.5736103,
+    "seen": 1795898564.483221,
+    "ast_hash": "8b964ecc8b08dd86f8ecb3b3c7ea7bcf",
+    "semantic_hash": ""
   },
   "frontend/src/lib/normalize.ts": {
     "mtime": 1793653940.7534294,
@@ -1062,9 +1062,9 @@
     "semantic_hash": "3709e3aa95abf0544678f0f2d9b46702"
   },
   "frontend/tests/e2e/app.spec.ts": {
-    "mtime": 1795522066.7963104,
-    "seen": 1795522268.8910701,
-    "ast_hash": "8c9b8d89a6139cdec5921d1c2cccd153",
+    "mtime": 1795898451.0693765,
+    "seen": 1795898564.4833612,
+    "ast_hash": "711a627b83bee9ecfa8ff2f29029e16a",
     "semantic_hash": ""
   },
   "frontend/tests/e2e/screenshots.spec.ts": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": "a736d1f60d8471e61e0b39185eb10e13"
   },
   "CLAUDE.md": {
-    "mtime": 1795522260.332322,
-    "seen": 1795522268.8911343,
-    "ast_hash": "ae174897e8a771cdcdb31c2ec53d0d9b",
+    "mtime": 1795898555.0841057,
+    "seen": 1795898564.4839923,
+    "ast_hash": "d22305634051d683fd0db921123e114c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1479,6 +1479,24 @@
     "mtime": 1795352928.7132542,
     "seen": 1795353740.369386,
     "ast_hash": "79b4d4ce26b24b4329051db93c33d07f",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/UnitOptions.tsx": {
+    "mtime": 1795898384.7406247,
+    "seen": 1795898564.4829266,
+    "ast_hash": "6b93d191ff4fe210dd29b25534675e1d",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/unitGroups.test.ts": {
+    "mtime": 1795898420.4141912,
+    "seen": 1795898564.4833088,
+    "ast_hash": "def2a044a8d46e460ffe448695d689ec",
+    "semantic_hash": ""
+  },
+  "frontend/src/lib/unitGroups.ts": {
+    "mtime": 1795898424.540627,
+    "seen": 1795898564.4833245,
+    "ast_hash": "df306154fc5e7d9fbe86ac1544af2890",
     "semantic_hash": ""
   },
   "frontend/pnpm-lock.yaml": {

@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { UnitOptions } from "../../components/UnitOptions";
 import {
   Button,
   buttonClass,
@@ -16,6 +17,7 @@ import { nowIso } from "../../data/source";
 import type { ClassificationField, DocumentRow } from "../../data/types";
 import { academicYears, FIELD_VOCAB, type Labels } from "../../lib/labels";
 import { typeColor } from "../../lib/typeColors";
+import type { UnitGroup } from "../../lib/unitGroups";
 
 export const EDITABLE: ClassificationField[] = [
   "unit",
@@ -73,6 +75,8 @@ function Field(props: {
   choices: { value: string; label: string }[];
   onChange: (value: string) => void;
   color?: string;
+  /** A cadeira: as opções agrupadas pelo curso. */
+  groups?: UnitGroup[];
 }) {
   const { t } = useTranslation();
   const { field, doc, labels, value, choices } = props;
@@ -122,11 +126,15 @@ function Field(props: {
             onChange={(e) => props.onChange(e.target.value)}
           >
             <option value="">{t("review.choose")}</option>
-            {choices.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
+            {props.groups ? (
+              <UnitOptions groups={props.groups} label={labels.unit} />
+            ) : (
+              choices.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))
+            )}
           </select>
         </div>
       ) : (
@@ -248,6 +256,7 @@ export function ReviewForm(props: {
       value={draft[name] ?? ""}
       choices={options(name)}
       onChange={(value) => set(name, value)}
+      groups={name === "unit" ? labels.unitGroups : undefined}
       color={
         name === "document_type"
           ? typeColor(labels.vocab.document_types, draft.document_type)

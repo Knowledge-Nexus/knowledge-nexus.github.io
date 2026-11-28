@@ -4,6 +4,7 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconStack } from "../../components/icons";
+import { UnitOptions } from "../../components/UnitOptions";
 import { Button, Card, ConfidenceBadge, ErrorBox } from "../../components/ui";
 import { useApp } from "../../data/context";
 import type { ClassificationField, DocumentRow } from "../../data/types";
@@ -101,8 +102,6 @@ export function BulkReview(props: {
     "role",
   ];
   const options = (field: ClassificationField) => {
-    if (field === "unit")
-      return labels.units.map((u) => ({ value: u.key, label: labels.unit(u.key) }));
     if (field === "academic_year") return academicYears([]).map((y) => ({ value: y, label: y }));
     const kind = FIELD_VOCAB[field];
     return kind ? labels.vocab[kind].map((v) => ({ value: v.slug, label: v.label })) : [];
@@ -252,11 +251,15 @@ export function BulkReview(props: {
               onChange={(e) => setCommon((c) => ({ ...c, [field]: e.target.value }))}
             >
               <option value="">{t("review.bulk_keep")}</option>
-              {options(field).map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
+              {field === "unit" ? (
+                <UnitOptions groups={labels.unitGroups} label={labels.unit} />
+              ) : (
+                options(field).map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))
+              )}
             </select>
             {!common[field] && (
               <span className="mt-1 block text-xs text-muted">

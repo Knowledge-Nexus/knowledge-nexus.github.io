@@ -317,6 +317,11 @@ Dependências de sistema (Ubuntu/WSL2):
     aviso leva a «Em falta no catálogo» (`CatalogTab.tsx`: tabelas por instituições, cursos,
     cadeiras, com «À espera»: os documentos com `review.unit_proposed`). Em ecrãs médios, a
     classificação fica por cima do documento; no telemóvel, tudo em coluna.
+  - **Listas «Cadeira» agrupadas pelo curso** (`lib/unitGroups.ts`, `Labels.unitGroups`,
+    `components/UnitOptions.tsx`, `<optgroup>`): em «A rever», na revisão em conjunto, na
+    página do documento e na pesquisa. Os cursos sem o grau, pelo nome; uma cadeira de dois
+    cursos aparece nos dois; as sem curso em «Sem curso», no fim; sem cursos, lista simples.
+    Nomes iguais levam o grau e, com mais de uma instituição, a sigla.
   - **Cor dos tipos de documento:** `color` no vocabulário (nome da paleta `--color-type-*`,
     `@theme static` em `styles.css`; enunciado e resolução no mesmo tom, claro e escuro),
     `lib/typeColors.ts` (sem cor: uma estável pelo slug). Na lista de «A rever», no campo
