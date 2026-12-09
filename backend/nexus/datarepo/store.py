@@ -89,14 +89,18 @@ class DataRepo:
         if not path.exists():
             return Vocabularies.model_validate(read_yaml(default))
         vocab = Vocabularies.model_validate(read_yaml(path))
-        # A cópia do repositório de dados pode ser anterior às cores: as que faltam vêm do
-        # vocabulário da aplicação (pelo slug). Só apresentação; nada mais é misturado.
+        # A cópia do repositório de dados pode ser anterior às cores e às regras dos títulos:
+        # as que faltam vêm do vocabulário da aplicação (pelo slug). Só apresentação; nada
+        # mais é misturado.
         app = Vocabularies.model_validate(read_yaml(default))
         for kind in VOCAB_KINDS:
             colors = {t.slug: t.color for t in getattr(app, kind) if t.color}
+            titles = {t.slug: t.title for t in getattr(app, kind) if t.title}
             for term in getattr(vocab, kind):
                 if term.color is None and term.slug in colors:
                     term.color = colors[term.slug]
+                if term.title is None and term.slug in titles:
+                    term.title = titles[term.slug]
         return vocab
 
     @cached_property

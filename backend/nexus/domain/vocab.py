@@ -24,6 +24,38 @@ ROLE_STATEMENT = "statement"
 ROLE_SOLUTION = "solution"
 
 
+def _label(labels: dict[str, str], locale: str, default: str) -> str:
+    return labels.get(locale) or next(iter(labels.values()), default)
+
+
+class TitleVariant(Record):
+    """Uma variante que entra no título quando o nome do ficheiro a tem ("PL" → "Prática
+    Laboratorial")."""
+
+    labels: dict[str, str] = Field(default_factory=dict)
+    words: list[str] = Field(default_factory=list)
+
+    def label(self, locale: str = "pt-PT") -> str:
+        return _label(self.labels, locale, "")
+
+
+class TitleRule(Record):
+    """Como se forma o título de um documento deste tipo nas listas (`nexus.index.titles`).
+
+    - Folhas numeradas: `noun` ("Ficha") e o número que, no nome do ficheiro, vem logo a seguir
+      a uma das `words` ("ficha3", "FT 2"), mais as `variants` que o nome tiver.
+    - Obras (`work`): "título · autores", dos metadados do PDF ou do nome do ficheiro.
+    """
+
+    noun: dict[str, str] = Field(default_factory=dict)
+    words: list[str] = Field(default_factory=list)
+    variants: list[TitleVariant] = Field(default_factory=list)
+    work: bool = False
+
+    def noun_label(self, locale: str = "pt-PT") -> str:
+        return _label(self.noun, locale, "")
+
+
 class Term(Record):
     slug: str
     labels: dict[str, str] = Field(default_factory=dict)
@@ -46,11 +78,13 @@ class Term(Record):
     # Só para tipos de documento: palavras que, no nome do ficheiro, afastam o tipo (a pauta
     # do «Teste 1» não é o enunciado do teste).
     excluded_by: list[str] = Field(default_factory=list)
+    # Só apresentação, só para tipos de documento: como se forma o título nas listas.
+    title: TitleRule | None = None
     # Âmbito opcional: termo válido só numa instituição (slug).
     institution: str | None = None
 
     def label(self, locale: str = "pt-PT") -> str:
-        return self.labels.get(locale) or next(iter(self.labels.values()), self.slug)
+        return _label(self.labels, locale, self.slug)
 
 
 class Vocabularies(Record):

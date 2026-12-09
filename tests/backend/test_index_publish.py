@@ -7,6 +7,7 @@ import sqlite3
 import subprocess
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 from conftest import OWNER, deposit
 from typer.testing import CliRunner
@@ -24,7 +25,7 @@ from nexus.index.search import (
     build_match,
 )
 from nexus.pipeline.run import Pipeline
-from nexus.publish import process_and_publish
+from nexus.publish import indices_up_to_date, process_and_publish
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -107,6 +108,14 @@ def test_process_and_publish_with_git(git_root: Path) -> None:
 
     again = process_and_publish(git_root)
     assert again.commit is None and "índices já actualizados" in again.notes
+    assert indices_up_to_date(git_root)
+
+    # Uma versão nova da aplicação (outro código a construir os índices) volta a publicá-los,
+    # mesmo sem nada novo nos dados.
+    with patch("nexus.publish.builder_fingerprint", return_value="outro"):
+        assert not indices_up_to_date(git_root)
+        third = process_and_publish(git_root)
+    assert third.commit is None and third.indices_commit
 
 
 def test_process_and_publish_commits_and_indexes_each_batch(

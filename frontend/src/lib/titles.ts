@@ -1,5 +1,11 @@
-// Título legível de um documento nas listas, a partir da classificação: "Frequência 1 ·
-// versão A". A data e o nome do ficheiro ficam na linha secundária.
+// Título legível de um documento nas listas, sempre com a mesma estrutura:
+// - avaliações (enunciados e resoluções), pela classificação: "Frequência 1 · Época Normal ·
+//   Versão A";
+// - fichas e obras, pelas partes que o motor tira do nome do ficheiro e dos metadados
+//   (`title_parts`, regra `title` do tipo no vocabulário): "Ficha 3 · Prática Laboratorial",
+//   "Título da obra · Autores";
+// - o resto, pelo nome do ficheiro.
+// A data e o nome do ficheiro ficam na linha secundária.
 
 import type { DocumentRow } from "../data/types";
 import i18n from "../i18n";
@@ -15,6 +21,21 @@ export function soften(text: string): string {
     if (/[\p{L}\d]/u.test(before) || /[\p{L}\d]/u.test(after)) return word;
     return word[0] + word.slice(1).toLocaleLowerCase("pt");
   });
+}
+
+// Palavras de ligação que ficam em minúsculas no meio de um título.
+const PARTICLES = new Set(["a", "o", "e", "de", "da", "do", "das", "dos", "em", "para", "com"]);
+
+/** "Época de recurso" → "Época de Recurso": maiúscula em cada palavra, fora as de ligação. */
+export function titleWords(text: string): string {
+  return text
+    .split(" ")
+    .map((word, index) =>
+      !word || (index > 0 && PARTICLES.has(word.toLocaleLowerCase("pt")))
+        ? word
+        : word[0]!.toLocaleUpperCase("pt") + word.slice(1),
+    )
+    .join(" ");
 }
 
 function prettify(stem: string): string {
@@ -47,12 +68,14 @@ export function documentTitle(doc: DocumentRow, labels: Labels, withType = false
   if (doc.assessment_type) {
     const assessment = labels.term("assessment_types", doc.assessment_type);
     parts.push(doc.assessment_number ? `${assessment} ${doc.assessment_number}` : assessment);
-    if (c.exam_season?.value) parts.push(labels.term("exam_seasons", String(c.exam_season.value)));
+    if (c.exam_season?.value)
+      parts.push(titleWords(labels.term("exam_seasons", String(c.exam_season.value))));
     if (c.variant?.value) parts.push(i18n.t("library.variant", { value: c.variant.value }));
     if (withType && doc.role) parts.push(labels.term("roles", doc.role));
     return parts.join(" · ");
   }
-  const name = prettify(originalName(doc));
+  const auto = (doc.title_parts ?? []).filter((part) => part.trim());
+  const name = auto.length ? soften(auto.join(" · ")) : prettify(originalName(doc));
   return withType && type ? `${type} · ${name}` : name;
 }
 

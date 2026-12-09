@@ -16,10 +16,10 @@ import type {
 } from "../types";
 import type { ReadonlyDb } from "./db";
 
-export const SUPPORTED_SCHEMA_VERSION = 6;
-/** O esquema 5 só não tem a cor dos tipos (escolhida pelo slug): enquanto o repositório de
- * dados não voltar a ser processado, a interface continua a funcionar. */
-export const MIN_SCHEMA_VERSION = 5;
+export const SUPPORTED_SCHEMA_VERSION = 7;
+/** O esquema 6 só não tem as partes do título (fichas numeradas, obras): enquanto o
+ * repositório de dados não voltar a ser processado, as listas mostram o nome do ficheiro. */
+export const MIN_SCHEMA_VERSION = 6;
 /** Primeiro esquema com a tabela `questions`. */
 const QUESTIONS_SCHEMA = 5;
 
@@ -29,6 +29,7 @@ const JSON_DOC_COLUMNS = [
   "sources",
   "history",
   "manifest",
+  "title_parts",
 ] as const;
 
 function parse<T>(value: unknown, fallback: T): T {
@@ -45,7 +46,11 @@ function toDocument(row: Record<string, unknown>): DocumentRow {
   for (const column of JSON_DOC_COLUMNS) {
     out[column] = parse(
       row[column],
-      column === "manifest" ? null : column === "classification" ? {} : [],
+      column === "manifest" || column === "title_parts"
+        ? null
+        : column === "classification"
+          ? {}
+          : [],
     );
   }
   out.needs_review = Boolean(row.needs_review);

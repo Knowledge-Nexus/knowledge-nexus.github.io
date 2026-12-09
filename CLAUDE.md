@@ -251,9 +251,16 @@ Dependências de sistema (Ubuntu/WSL2):
     ou criar, se o Worker tiver contas), código de acesso e administrador (repositório +
     token). `#/entrar` abre o do administrador; `#/convite/<código>` e `#/repor/<código>`
     são as ligações que o dono envia.
-  - Nas listas, o título vem da classificação (`lib/titles.ts`: "Exame · Época de recurso";
-    as palavras em maiúsculas com 5 letras ou mais ficam só com a inicial, `soften`)
-    e a data e o nome original ficam na linha secundária; o formato aparece em
+  - Nas listas, o título tem sempre a mesma estrutura (`lib/titles.ts`; as palavras em
+    maiúsculas com 5 letras ou mais ficam só com a inicial, `soften`): o nome dado pelo dono;
+    avaliações e resoluções pela classificação ("Frequência 1 · Época Normal · Versão A",
+    época com `titleWords`; o que não se sabe fica de fora); fichas e obras pelas partes que o
+    motor tira do nome e dos metadados do PDF (`documents.title_parts`, esquema 7,
+    `nexus/index/titles.py`, regra `title` do tipo no vocabulário: "Ficha 3 · Prática
+    Laboratorial", com o número logo a seguir a "ficha"/"FT" e sem confundir com o ano
+    lectivo; "Título · Autores", dos metadados quando fazem sentido, senão "Título - Autor"
+    do nome); o resto pelo nome do ficheiro. A data e o nome original ficam na linha
+    secundária; o formato aparece em
     `FileBadge` (cores `--color-file-*`). O original (PDF, versão PDF ou imagem) e o texto
     vêem-se com `components/DocumentViewer.tsx` (documento e «A rever»). Descarga em zip no
     browser: `lib/download.ts`
@@ -370,7 +377,11 @@ Dependências de sistema (Ubuntu/WSL2):
   - regenerar o contrato;
   - criar uma revisão Alembic em `backend/nexus/index/alembic/versions/`;
   - manter `MIN_SCHEMA_VERSION` a ler o esquema anterior (índices ainda por reconstruir),
-    com a cópia desse esquema no contrato (agora `meta-v5.db`, sem a cor dos tipos).
+    com a cópia desse esquema no contrato (agora `meta-v6.db`, sem as partes do título).
+  - Os índices publicados guardam `builder` no manifest (`builder_fingerprint`: o código de
+    `nexus/index/` e o vocabulário da aplicação). Com outro código ficam desactualizados
+    (`indices_up_to_date`, `process_and_publish`) e o material público volta a publicar-se
+    (`public_key`): uma actualização da aplicação chega às listas sem commits nos dados.
 - **Mudar o formato dos ficheiros do repositório de dados:** subir `FORMAT_VERSION`
   (`nexus/__init__.py`) e registar a migração em `nexus/formats`.
 - **Novo tipo de documento, avaliação ou época:** só dados (`config/vocabularios.yaml`),
@@ -516,8 +527,8 @@ Dependências de sistema (Ubuntu/WSL2):
   alternativos (ex.: "Civil" para que a pasta «Civil» conte para "Direito Civil").
 - **Vocabulário do repositório de dados:** `catalogo/vocabularios.yaml` substitui o da
   aplicação; ao mudar `config/vocabularios.yaml` (suba `version`), copiá-lo também para lá.
-  Excepção só de apresentação: as cores (`color`) que faltam na cópia vêm da aplicação, pelo
-  slug (`DataRepo.vocabularies`).
+  Excepção só de apresentação: as cores (`color`) e as regras dos títulos (`title`) que
+  faltam na cópia vêm da aplicação, pelo slug (`DataRepo.vocabularies`).
 - **Mudança relevante na lógica de classificação:** subir `CLASSIFIER_VERSION`. Isso
   reclassifica o que não foi revisto pelo utilizador.
 - **Testes:**

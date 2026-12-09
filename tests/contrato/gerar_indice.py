@@ -77,17 +77,18 @@ def build(out: Path) -> None:
 
 
 def _previous_schema(out: Path) -> None:
-    """Cópia no esquema 5 (sem a cor dos tipos): a interface tem de continuar a ler os
+    """Cópia no esquema 6 (sem as partes do título): a interface tem de continuar a ler os
     índices antigos até o repositório de dados voltar a ser processado."""
     import shutil
     import sqlite3
 
-    (out / "meta-v4.db").unlink(missing_ok=True)
-    target = out / "meta-v5.db"
+    for old in ("meta-v4.db", "meta-v5.db"):
+        (out / old).unlink(missing_ok=True)
+    target = out / "meta-v6.db"
     shutil.copyfile(out / "meta.db", target)
     con = sqlite3.connect(target)
-    con.execute("ALTER TABLE vocab_terms DROP COLUMN color")
-    con.execute("UPDATE meta SET value = '5' WHERE key = 'schema_version'")
+    con.execute("ALTER TABLE documents DROP COLUMN title_parts")
+    con.execute("UPDATE meta SET value = '6' WHERE key = 'schema_version'")
     con.commit()
     con.close()
 

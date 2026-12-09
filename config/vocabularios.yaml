@@ -20,7 +20,7 @@
 # - `color` (só apresentação): a cor do tipo na interface, um nome da paleta (terracotta,
 #   ochre, green, green-dark, brick, brick-dark, teal, teal-dark, blue, violet, slate, umber,
 #   grey). O enunciado e a resolução do mesmo tipo usam o mesmo tom (claro e escuro).
-version: 4
+version: 5
 
 # Termos genéricos do ensino que nunca são o nome de uma cadeira (nem de um curso): não
 # geram propostas de catálogo. Comparados depois de normalizados.
@@ -70,12 +70,23 @@ document_types:
                trabalho para casa, prático-laboratorial]
     # "FT 1", "FT2" (ficha de trabalho) e "TPC3" (trabalho para casa) nos nomes.
     patterns: &exercise_patterns ['\bft ?\d', '\btpc ?\d*\b']
+    # Título nas listas: "Ficha 3 · Prática Laboratorial". O número vem do nome do ficheiro,
+    # logo a seguir a uma destas palavras ("ficha3tp", "FT 2"); as variantes, das palavras
+    # do nome ("fichaPL", "prática laboratorial").
+    title: &sheet_title
+      noun: { pt-PT: Ficha, en: Sheet }
+      words: [ficha, fichas, folha, folhas, ft]
+      variants:
+        - labels: { pt-PT: Prática Laboratorial, en: Lab class }
+          words: [pl, prática laboratorial, práticas laboratoriais, prático laboratorial,
+                  prático-laboratorial]
   - slug: resolucoes-exercicios
     labels: { pt-PT: "Resoluções de exercícios", en: "Exercise solutions" }
     color: green-dark
     role: solution
     keywords: *exercise_keywords
     patterns: *exercise_patterns
+    title: *sheet_title
   - slug: enunciados-avaliacao
     labels: { pt-PT: "Enunciados de avaliação", en: "Assessment papers" }
     color: brick
@@ -120,6 +131,9 @@ document_types:
     keywords: [livro, book, bibliografia, isbn, edição, edition, publisher, editora, copyright,
                manual, manuais, anotado, código anotado, jurisprudência, acórdão, acórdãos,
                doutrina]
+    # Título nas listas: "título da obra · autores" (dos metadados do PDF ou do nome do
+    # ficheiro, "Título - Autor").
+    title: { work: true }
   - slug: formularios
     labels: { pt-PT: "Formulários", en: "Formula sheets" }
     color: violet

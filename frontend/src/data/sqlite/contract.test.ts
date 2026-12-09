@@ -35,13 +35,23 @@ describe.skipIf(!hasIndex)("índice de contrato", () => {
       })
     : null;
 
-  it("continua a ler um índice do esquema anterior (sem a cor dos tipos)", async () => {
-    const meta = new MetaIndex(await ReadonlyDb.open(readFileSync(resolve(dir, "meta-v5.db"))));
+  it("continua a ler um índice do esquema anterior (sem as partes do título)", async () => {
+    const meta = new MetaIndex(await ReadonlyDb.open(readFileSync(resolve(dir, "meta-v6.db"))));
     expect(meta.schemaVersion()).toBe(MIN_SCHEMA_VERSION);
     const docs = meta.documents({ includeArchives: true });
     expect(docs.map((d) => d.id).sort()).toEqual(expected!.documents);
     expect(meta.reviewQueue().length).toBeGreaterThan(0);
-    expect(meta.vocab("document_types").every((t) => t.color === null)).toBe(true);
+    expect(docs.every((d) => d.title_parts === null)).toBe(true);
+  });
+
+  it("lê as partes do título que o motor tirou do nome do ficheiro", async () => {
+    const meta = new MetaIndex(await ReadonlyDb.open(readFileSync(resolve(dir, "meta.db"))));
+    const docs = meta.documents({ includeArchives: true });
+    const sheet = docs.find((d) => d.display_name === "grafos_ficha2.pdf");
+    expect(sheet?.title_parts).toEqual(["Ficha 2"]);
+    expect(
+      docs.filter((d) => d.document_type === "slides").every((d) => d.title_parts === null),
+    ).toBe(true);
   });
 
   it("lê a cor de cada tipo de documento", async () => {

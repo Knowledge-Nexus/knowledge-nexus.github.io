@@ -206,7 +206,7 @@
     "semester": "{{semester}}.º semestre",
     "back": "Todas as cadeiras",
     "by_type": "Por tipo de material",
-    "variant": "versão {{value}}",
+    "variant": "Versão {{value}}",
     "select_doc": "Seleccionar {{name}}",
     "select_type": "Seleccionar todos: {{type}}",
     "download_all": "Descarregar tudo ({{count}})",

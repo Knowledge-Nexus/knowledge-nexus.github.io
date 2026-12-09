@@ -12,7 +12,7 @@ from typing import Any
 
 from nexus.datarepo.git import Git, GitError, RemoteBusy
 from nexus.datarepo.store import DataRepo
-from nexus.index.builder import MANIFEST, build_indices
+from nexus.index.builder import MANIFEST, build_indices, builder_fingerprint
 from nexus.pipeline.run import Pipeline, RunReport, default_cache_dir
 
 log = logging.getLogger(__name__)
@@ -52,12 +52,16 @@ def _remote_indices_source(git: Git, remote: str) -> str | None:
         manifest = json.loads(git.show("FETCH_HEAD", MANIFEST))
     except (GitError, json.JSONDecodeError):
         return None
+    # Construídos por outro código (uma versão anterior da aplicação): estão desactualizados,
+    # mesmo que sejam do mesmo commit dos dados.
+    if manifest.get("builder") != builder_fingerprint():
+        return None
     value = manifest.get("built_from")
     return str(value) if value else None
 
 
 def indices_up_to_date(root: Path, remote: str = "origin") -> bool:
-    """Os índices publicados já foram construídos a partir do HEAD actual."""
+    """Os índices publicados já foram construídos a partir do HEAD actual, por este código."""
     git = Git(root)
     return git.is_repo() and _remote_indices_source(git, remote) == git.head()
 

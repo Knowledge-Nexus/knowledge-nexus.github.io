@@ -1,17 +1,17 @@
-# Graph Report - knowledge-nexus.github.io  (2026-11-28)
+# Graph Report - knowledge-nexus.github.io  (2026-12-09)
 
 ## Corpus Check
-- 247 files · ~183,767 words
+- 251 files · ~186,577 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 6, .example 1, .mako 1)
 
 ## Summary
-- 3351 nodes · 10290 edges · 136 communities (111 shown, 25 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 990 edges (avg confidence: 0.88)
+- 3406 nodes · 10422 edges · 133 communities (109 shown, 24 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 990 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6d939433`
+- Built from commit: `ac8082d7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,68 +20,69 @@
 - LibraryPage.tsx
 - Propostas de catálogo e texto
 - Estantes, cursos e configuração
-- _repo
-- Record
+- cli.py
+- nexus/questions.py
 - watch.py
-- r2.py
-- MetaIndex
+- R2BlobStore
+- context.tsx
 - useApp
 - AccessManager.tsx
-- write_yaml_if_changed
+- r2.py
 - icons.tsx
-- RemoveDocuments.tsx
+- Button
 - WelcomePage.tsx
-- ._register
+- Visibility.tsx
 - test_questions.py
-- Pipeline
+- raspberry-pi/instalar.sh
 - types.ts
-- public.py
+- PublicResult
 - Regras de classificação contra erros conhecidos
 - source.ts
 - Testes da classificação
-- text.py
-- Repo
+- units.py
+- serve
 - Fontes de dados e cache
 - unpack.py
 - document_types
-- ._intake_file
+- Pipeline
 - classifier.py
+- Course
 - package.json
 - Contas no Worker
 - API das contas (interface)
 - Cliente da API GitHub
-- Repositório de dados (privado)
+- deposito/<login>/<lote>/ (entrada e _erros)
 - Catálogo de exemplo
 - Layout
-- extract_file
+- test_extract.py
 - Workflow de CI
 - Credencial GitHub do Worker
 - read_yaml
 - proxy.js
 - Layout.tsx
-- base.py
+- shutil
 - config.py
 - codeproject.py
-- Skill /processar-deposito
+- CLAUDE.md do repositório de dados (template)
 - sqlalchemy
-- pdf.ts
+- DocumentViewer.tsx
 - Configuração do Biome
-- api.py
+- Visão geral «só GitHub»
 - bundles.py
 - CLAUDE.md
 - UploadPage.tsx
 - test_serve.py
 - Document
-- CatalogTab.tsx
+- en
 - GitRepoBlobStore
 - Utilitários e cofre de códigos
-- ._expand_archive
+- 0001_esquema_base_fase_1.py
 - Configuração TypeScript
 - devDependencies
 - Git
-- extraction
+- classification
 - GitHubDataSource
-- json
+- gerar.py
 - Record
 - ReaderPage
 - Reader.tsx
@@ -90,53 +91,52 @@
 - Skill /rever-classificacoes
 - github.js
 - FakeGitHub
-- extract/__init__.py
-- build_match
+- pathlib
+- index.html (entrada da interface)
 - formats/__init__.py
 - index.js
 - vigiar-deposito.sh
 - app.spec.ts
 - Workflow Pages
 - serve.py
-- useApp
-- run.py
+- ErrorBox
+- dataclasses
 - env
 - SKILL.md
 - Documento (cópia lógica por utilizador)
-- reclassificar
+- nexus.yml
 - Scripts da interface
-- Fase 2: enriquecimento, transcrição e banco de perguntas
+- Repositório de dados (privado)
 - Migração das contas (D1)
 - screenshots.spec.ts
 - nexus.yaml do template
-- search.py
-- publish.py
-- pipeline.yml
-- review.py
-- nexus.yml
-- store.py
-- load_settings
-- _Corpus
-- pt-PT com grafia pré-Acordo (nunca PT-BR)
-- archives
-- classification
 - builder.py
-- source_weights
-- with
+- Material público num repositório público à parte
+- pipeline.yml
+- run.py
+- MarksLayer.tsx
+- catalog_io.py
+- ._catalog_requests
+- _Corpus
+- vite.config.ts
+- vocabularios.yaml
+- Simulado
+- deposit.py
+- title
+- steps
 - useDragScroll
 - Migração dos códigos (D1)
 - _QuietGit
 - Projecto Python
 - app-ref
-- predefinicoes.yaml
-- code_projects
+- migrations.py
+- solution_origins
 - test_index_publish.py
-- main
-- pipeline
-- steps
-- yaml
-- main.tsx
-- choose_lead
+- re
+- builder_fingerprint
+- assessment_types
+- exam_seasons
+- session.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `DataRepo` - 126 edges
@@ -145,22 +145,22 @@
 4. `Button()` - 76 edges
 5. `Document` - 72 edges
 6. `Pipeline` - 70 edges
-7. `Layout` - 52 edges
-8. `Record` - 51 edges
-9. `deposit()` - 51 edges
-10. `normalize()` - 51 edges
+7. `normalize()` - 56 edges
+8. `Record` - 53 edges
+9. `Layout` - 52 edges
+10. `deposit()` - 51 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `A IA é discreta (certeza em palavras, sugestão automática)` --references--> `ConfidenceBadge()`  [INFERRED]
   CLAUDE.md → frontend/src/components/ui.tsx
-- `Versão do extractor (provoca nova extracção)` --references--> `expected_extractor()`  [INFERRED]
-  CLAUDE.md → backend/nexus/pipeline/extract/__init__.py
-- `Blob` --references--> `BlobRef`  [INFERRED]
-  docs/modelo-dados.md → backend/nexus/domain/documents.py
-- `Extracção (texto/<sha>/meta.json)` --references--> `ExtractionMeta`  [INFERRED]
-  docs/modelo-dados.md → backend/nexus/domain/extraction.py
+- `Processamento do depósito: identificar, deduplicar, extrair (OCR pt), classificar, arrumar` --semantically_similar_to--> `Skill /processar-deposito`  [INFERRED] [semantically similar]
+  README.md → backend/nexus/scaffold/template/.claude/skills/processar-deposito/SKILL.md
 - `Vocabulários` --references--> `Vocabularies`  [INFERRED]
   docs/modelo-dados.md → backend/nexus/domain/vocab.py
+- `Ramo indices (órfão, um só commit)` --references--> `publish_index_branch()`  [INFERRED]
+  docs/arquitectura.md → backend/nexus/publish.py
+- `acessos.yaml (acessos temporários sem tokens)` --references--> `only_personal()`  [INFERRED]
+  docs/repo-dados.md → backend/nexus/serve.py
 
 ## Import Cycles
 - None detected.
@@ -173,307 +173,303 @@
 - **Etapas do pipeline nexus processar** — docs_arquitectura_pipeline_processar, docs_arquitectura_etapa_pedidos_catalogo, docs_arquitectura_etapa_recepcao, docs_arquitectura_etapa_reconciliacao, docs_arquitectura_publicacao [EXTRACTED 1.00]
 - **Dados pessoais guardados na Cloudflare D1** — frontend_public_privacidade_account_data, frontend_public_privacidade_session_identifier, frontend_public_privacidade_reading_marks, frontend_public_privacidade_cloudflare_d1_storage [EXTRACTED 1.00]
 
-## Communities (136 total, 25 thin omitted)
+## Communities (133 total, 24 thin omitted)
 
 ### Community 0 - "Testes do pipeline"
 Cohesion: 0.10
-Nodes (52): pdf_nativo(), deposit(), docs(), _lote(), run(), _split(), test_ai_proposal_never_overrides_user(), test_archive_with_too_many_entries_is_kept_whole() (+44 more)
+Nodes (55): DataRepo, resolve(), pdf_nativo(), deposit(), docs(), _lote(), run(), _split() (+47 more)
 
 ### Community 1 - "LibraryPage.tsx"
-Cohesion: 0.06
-Nodes (66): BundleEditor(), save(), shortPath(), FileBadge(), fileFormat(), FORMATS, IconArrowRight(), IconDownload() (+58 more)
+Cohesion: 0.08
+Nodes (49): Página da cadeira (UnitDetail), Nome dado pelo dono (classification.title), BundleEditor(), save(), shortPath(), FileBadge(), fileFormat(), FORMATS (+41 more)
 
 ### Community 2 - "Propostas de catálogo e texto"
 Cohesion: 0.06
-Nodes (39): config_dir(), Catalog, fix_spacing_accents(), normalize(), roman(), sequel_after(), series_number(), acceptable() (+31 more)
+Nodes (43): Catalog, contains_phrase(), contains_unit_phrase(), fix_spacing_accents(), normalize(), _numbers_after(), roman(), sequel_after() (+35 more)
 
 ### Community 3 - "Estantes, cursos e configuração"
-Cohesion: 0.09
-Nodes (46): Biblioteca em estantes curso e ano, Editar no sítio (lápis, method: user), Página da cadeira (UnitDetail), Sugestões ao registar (lista de referência pt.json), CatalogBundle, CourseRow, CourseCreator(), save() (+38 more)
+Cohesion: 0.07
+Nodes (64): Biblioteca em estantes curso e ano, Editar no sítio (lápis, method: user), Sugestões ao registar (lista de referência pt.json), SuggestInput(), Notice(), unitColor(), CatalogBundle, CourseRow (+56 more)
 
-### Community 4 - "_repo"
-Cohesion: 0.09
-Nodes (36): catalogo_aceitar(), catalogo_exportar(), catalogo_importar(), catalogo_propostas(), catalogo_rejeitar(), documento_mostrar(), documento_texto(), exportar_arvore() (+28 more)
+### Community 4 - "cli.py"
+Cohesion: 0.07
+Nodes (43): catalogo_aceitar(), catalogo_exportar(), catalogo_importar(), catalogo_propostas(), catalogo_rejeitar(), documento_mostrar(), documento_texto(), exportar_arvore() (+35 more)
 
-### Community 5 - "Record"
-Cohesion: 0.11
-Nodes (23): Question, QuestionContext, QuestionSet, _question_rows(), _blocks(), build(), _check_numbering(), describe() (+15 more)
+### Community 5 - "nexus/questions.py"
+Cohesion: 0.09
+Nodes (27): fixed(), now(), Question, QuestionContext, QuestionReview, QuestionSet, _question_rows(), kept() (+19 more)
 
 ### Community 6 - "watch.py"
-Cohesion: 0.17
-Nodes (8): batch_id(), _move(), Pending, _remove_empty_dirs(), _stable(), watch(), Watcher, WatchState
+Cohesion: 0.06
+Nodes (17): GitHub, GitHubApiError, Repo, Api, batch_id(), candidate_files(), _move(), Pending (+9 more)
 
-### Community 7 - "r2.py"
-Cohesion: 0.05
-Nodes (34): migrate_originals(), MigrationReport, _originals(), _sha256(), HybridBlobStore, QuotaExceeded, R2BlobStore, _s3_client() (+26 more)
+### Community 7 - "R2BlobStore"
+Cohesion: 0.10
+Nodes (13): migrate_originals(), MigrationReport, _originals(), _sha256(), QuotaExceeded, R2BlobStore, FakeS3, _file() (+5 more)
 
-### Community 8 - "MetaIndex"
-Cohesion: 0.05
-Nodes (29): Procedimento para mudar o esquema do índice, Pesquisa FTS5 (texto original e normalizado), SQLite WASM em memória no browser (cache IndexedDB), pesquisa.db.gz (FTS5 pages_fts), dir, hasIndex, vectors, Bind (+21 more)
+### Community 8 - "context.tsx"
+Cohesion: 0.06
+Nodes (36): Procedimento para mudar o esquema do índice, ACTIVE, AppContext, LAG_INTERVAL_MS, useSearchIndex(), dir, hasIndex, vectors (+28 more)
 
 ### Community 9 - "useApp"
-Cohesion: 0.11
-Nodes (33): IconBell(), Button(), siteLink(), DepositState, UnitEditor(), remove(), save(), send() (+25 more)
+Cohesion: 0.09
+Nodes (36): IconBell(), useApp(), DepositState, ProposalRow, UnitEditor(), remove(), save(), send() (+28 more)
 
 ### Community 10 - "AccessManager.tsx"
-Cohesion: 0.09
-Nodes (48): Acesso temporário (códigos KN1), Gestão dos acessos (acessos.yaml e cofre de códigos), Dar acesso temporário (acesso total ou só ver e descarregar), acessos.yaml (acessos temporários sem tokens), GuestInfo, accessesKey(), AccessManager(), change() (+40 more)
+Cohesion: 0.08
+Nodes (52): Acesso temporário (códigos KN1), Gestão dos acessos (acessos.yaml e cofre de códigos), Dar acesso temporário (acesso total ou só ver e descarregar), acessos.yaml (acessos temporários sem tokens), accessesKey(), AccessManager(), change(), remember() (+44 more)
 
-### Community 11 - "write_yaml_if_changed"
-Cohesion: 0.13
-Nodes (13): now(), dump_yaml(), model_to_data(), write_yaml_if_changed(), type_key(), parse_visibility(), set_document_visibility(), set_type_visibility() (+5 more)
+### Community 11 - "r2.py"
+Cohesion: 0.09
+Nodes (10): export_tree(), ExportReport, BlobStore, HybridBlobStore, open_blob_store(), _s3_client(), StorageUnavailable, unavailable_message() (+2 more)
 
 ### Community 12 - "icons.tsx"
-Cohesion: 0.15
-Nodes (31): IconArchive(), IconBookOpen(), IconChevronLeft(), IconChevronRight(), IconClearPage(), IconClose(), IconCode(), IconEraser() (+23 more)
-
-### Community 13 - "RemoveDocuments.tsx"
 Cohesion: 0.13
-Nodes (30): IconTrash(), labelOf(), Removal, RemoveButton(), remove(), RemoveDialog(), remove(), RemovedNotice() (+22 more)
+Nodes (33): Identidade visual (pergaminho, azul-marinho e dourado), Página de apresentação e popups de entrada, IconArchive(), IconBookOpen(), IconChevronLeft(), IconChevronRight(), IconClearPage(), IconClose() (+25 more)
+
+### Community 13 - "Button"
+Cohesion: 0.12
+Nodes (37): DocumentPreview(), hasOriginalView(), TextPane(), IconTrash(), Button(), TitleEditor(), DocumentPage(), Reader() (+29 more)
 
 ### Community 14 - "WelcomePage.tsx"
-Cohesion: 0.09
-Nodes (48): Página de apresentação e popups de entrada, App(), signOutAccount(), WelcomeOrHome(), WelcomeRoute(), BrandBanner(), IconShield(), IconTicket() (+40 more)
+Cohesion: 0.10
+Nodes (45): BrandBanner(), IconGoogle(), IconShield(), IconTicket(), IconUser(), IconUserPlus(), Modal(), AccountError (+37 more)
 
-### Community 15 - "._register"
-Cohesion: 0.20
-Nodes (4): uuid7(), BlobRef, mime_of(), test_uuid7_is_version_7_and_sortable()
+### Community 15 - "Visibility.tsx"
+Cohesion: 0.24
+Nodes (15): IconGlobe(), IconLock(), Choice, ConfirmPublic(), DocChoice, DocumentVisibility(), choose(), save() (+7 more)
 
 ### Community 16 - "test_questions.py"
-Cohesion: 0.12
-Nodes (22): DataRepo, export_tree(), _required_confidence(), blocks(), exam(), make_exam(), refused(), _rows() (+14 more)
+Cohesion: 0.10
+Nodes (27): shard_files(), catalog_root(), data_root(), fixed_clock(), git_root(), has(), isolated_cache(), repo() (+19 more)
 
-### Community 17 - "Pipeline"
-Cohesion: 0.15
-Nodes (3): Pipeline, public_documents(), Remover documentos (caixote do lixo, removed: {at, by})
+### Community 17 - "raspberry-pi/instalar.sh"
+Cohesion: 0.25
+Nodes (15): Serviço knowledge-nexus no Raspberry Pi, Chave de deploy com escrita para o repositório de dados, Segredo NEXUS_PUBLICO_TOKEN, Processar num Raspberry Pi (guia de instalação), as_nexus(), ask(), info(), install_all() (+7 more)
 
 ### Community 18 - "types.ts"
 Cohesion: 0.05
-Nodes (80): Nome dado pelo dono (classification.title), ButtonVariant, certaintyLevel(), ConfidenceBadge(), EditButton(), methodKind(), ReasonList(), ReasonText() (+72 more)
-
-### Community 19 - "public.py"
-Cohesion: 0.13
-Nodes (13): _auth_env(), build_public_site(), _check_target(), _digest(), github_slug(), PublicResult, publish_public(), PublishError (+5 more)
+Nodes (77): buttonClass(), ButtonVariant, certaintyLevel(), ConfidenceBadge(), methodKind(), ReasonList(), ReasonText(), SPINES (+69 more)
 
 ### Community 20 - "Regras de classificação contra erros conhecidos"
-Cohesion: 0.08
-Nodes (16): contains_unit_phrase(), _numbers_after(), _text_only(), CLASSIFIER_VERSION (reclassificação), Versão do extractor (provoca nova extracção), prior, type_prior, Classificação heurística e explicável (+8 more)
+Cohesion: 0.11
+Nodes (15): CLASSIFIER_VERSION (reclassificação), Opção file_uncertain_type (tipo por confirmar), file_uncertain_type, prior, type_prior, neutral_folders, Classificação heurística e explicável, Etapa 3: reconciliação (classificar, arrumar ou rever) (+7 more)
 
 ### Community 21 - "source.ts"
-Cohesion: 0.06
-Nodes (38): fflate@^0.8.3, yaml@^2.9.1, AccountError, AccountInvite, ACCOUNTS_URL, AccountsConfig, AccountSession, FetchLike (+30 more)
+Cohesion: 0.10
+Nodes (24): AccountSession, AppData, RepoInfo, RepoRef, GuestInfo, APP_REPOSITORY, buildLotes(), IndexLag (+16 more)
 
 ### Community 22 - "Testes da classificação"
 Cohesion: 0.11
 Nodes (29): _classifier(), _custom(), _doc(), _signal(), test_acronym_must_be_written_as_acronym(), test_ambiguous_goes_to_review_with_alternatives(), test_assessment_date_variant_and_ordinal(), test_enrolled_units_are_preferred() (+21 more)
 
-### Community 23 - "text.py"
-Cohesion: 0.09
-Nodes (17): slugify(), strip_accents(), _unify_spelling(), Term, Vocabularies, material_folder(), check(), unit_features() (+9 more)
+### Community 23 - "units.py"
+Cohesion: 0.22
+Nodes (11): CurricularUnit, unit_features(), _acronym_in(), compile_unit(), add(), score_unit(), score_units(), UnitFeatures (+3 more)
 
-### Community 24 - "Repo"
-Cohesion: 0.15
-Nodes (4): Repo, Api, FakeApi, test_watcher_sends_once_and_settles_after_pipeline()
+### Community 24 - "serve"
+Cohesion: 0.17
+Nodes (7): app_checkout(), app_has_update(), EnvironmentBroken, is_broken(), PublicState, publish_public_if_due(), serve()
 
 ### Community 25 - "Fontes de dados e cache"
-Cohesion: 0.06
-Nodes (21): Abertura de PDFs por partes (PDFDataRangeTransport), manifest.json (built_from, built_at, SHA-256), clearCache(), Entry, getCached(), openDb(), putCached(), AppData (+13 more)
+Cohesion: 0.07
+Nodes (16): clearCache(), Entry, getCached(), openDb(), putCached(), WorkflowRun, get(), pad() (+8 more)
 
 ### Community 26 - "unpack.py"
-Cohesion: 0.10
-Nodes (31): ArchiveSettings, archive_format(), archive_names(), ArchiveToolMissing, _bad(), BadArchiveError, _Budget, _collect_staged() (+23 more)
+Cohesion: 0.09
+Nodes (33): ArchiveSettings, archive_format(), archive_names(), ArchiveToolMissing, _bad(), BadArchiveError, _Budget, _collect_staged() (+25 more)
 
 ### Community 27 - "document_types"
-Cohesion: 0.06
-Nodes (41): Vocabulário do repositório de dados substitui o da aplicação, assessment_types, keywords, labels, patterns, slug, document_types, color (+33 more)
+Cohesion: 0.15
+Nodes (13): document_types, color, excluded_by, extensions, is_assessment, is_fallback, is_submission, is_syllabus (+5 more)
 
-### Community 28 - "._intake_file"
-Cohesion: 0.25
-Nodes (4): Source, DepositItem, ItemError, PartsIncomplete
+### Community 28 - "Pipeline"
+Cohesion: 0.10
+Nodes (15): uuid7(), BlobRef, Review, Source, sha256_file(), DepositItem, default_cache_dir(), ItemError (+7 more)
 
 ### Community 29 - "classifier.py"
-Cohesion: 0.09
-Nodes (32): ClassificationSettings, Alternative, Classification, DocumentKind, FieldValue, Reason, ExtractionMeta, contains_phrase() (+24 more)
+Cohesion: 0.07
+Nodes (37): ClassificationSettings, Alternative, Classification, DocumentKind, FieldValue, Reason, ExtractionMeta, strip_accents() (+29 more)
+
+### Community 30 - "Course"
+Cohesion: 0.20
+Nodes (5): Course, unit_key(), Cursos com cadeiras de outras instituições, Curso, Instituição
 
 ### Community 31 - "package.json"
-Cohesion: 0.09
-Nodes (26): dependencies, @fontsource/cinzel@^5.3.0, @fontsource-variable/inter@^5.3.0, @fontsource-variable/source-serif-4@^5.3.0, i18next@^26.4.2, katex@^0.18.9, pdfjs-dist@^6.3.289, react@^19.3.0 (+18 more)
+Cohesion: 0.07
+Nodes (36): dependencies, fflate@^0.8.3, @fontsource/cinzel@^5.3.0, @fontsource-variable/inter@^5.3.0, @fontsource-variable/source-serif-4@^5.3.0, i18next@^26.4.2, katex@^0.18.9, pdfjs-dist@^6.3.289 (+28 more)
 
 ### Community 32 - "Contas no Worker"
 Cohesion: 0.17
 Nodes (36): admin(), applyInvite(), cleanEmail(), cleanName(), cleanPassword(), cleanRole(), cleanUntil(), clientIp() (+28 more)
 
-### Community 33 - "API das contas (interface)"
-Cohesion: 0.11
-Nodes (8): AccountsApi, connectAccount(), api, loadCodes(), LoadedCodes, repoName(), saveCode(), vaultReady()
-
 ### Community 34 - "Cliente da API GitHub"
-Cohesion: 0.10
-Nodes (9): encodePath(), GitHubClient, toBase64(), BranchBusyError, buildTree(), commitChanges(), readCurrent(), wait() (+1 more)
+Cohesion: 0.09
+Nodes (15): COMPARE_MAX_FILES, Comparison, encodePath(), GitHubClient, GitHubError, toBase64(), TreeEntry, BranchBusyError (+7 more)
 
-### Community 35 - "Repositório de dados (privado)"
-Cohesion: 0.05
-Nodes (29): Depósito (envio sem organizar), Envio em partes de ficheiros grandes (> 10 MB), Knowledge Nexus (plataforma de estudo), Lotes zip para muitos ficheiros (>= 20), Repositório da aplicação (público, GitHub Pages), GitHub Actions como worker (concurrency), CSP estrita e noindex, Etapa 1: pedidos de catálogo (+21 more)
+### Community 35 - "deposito/<login>/<lote>/ (entrada e _erros)"
+Cohesion: 0.14
+Nodes (9): Depósito (envio sem organizar), Knowledge Nexus (plataforma de estudo), Repositório da aplicação (público, GitHub Pages), Fluxo de depósito (browser para deposito/<login>/<lote>), Formas de depositar (interface, GitHub, pasta vigiada), Uso local para desenvolvimento (WSL2), deposito/<login>/<lote>/ (entrada e _erros), Referência *.ref.yaml (conteúdo já existente) (+1 more)
 
 ### Community 36 - "Catálogo de exemplo"
 Cohesion: 0.06
 Nodes (33): degree, name, slug, units, academic_year, assessment_method, assessments, lecturers (+25 more)
 
-### Community 37 - "Layout"
+### Community 38 - "test_extract.py"
 Cohesion: 0.13
-Nodes (6): remove_course(), Layout, _render(), scaffold(), ScaffoldReport, Criar e remover cursos (courses_remove)
-
-### Community 38 - "extract_file"
-Cohesion: 0.17
-Nodes (13): extract_file(), test_detect_extension_without_name(), test_docx_equation_becomes_latex(), test_image_ocr(), test_latex_style_accents_are_joined(), test_legacy_doc_is_converted(), test_native_pdf(), test_ocr_workers_respect_the_machine_limit() (+5 more)
+Nodes (13): detect_extension(), _sniff(), test_detect_extension_without_name(), test_docx_equation_becomes_latex(), test_image_ocr(), test_latex_style_accents_are_joined(), test_legacy_doc_is_converted(), test_native_pdf() (+5 more)
 
 ### Community 39 - "Workflow de CI"
 Cohesion: 0.08
 Nodes (31): runs-on, steps, runs-on, steps, name, runs-on, steps, jobs (+23 more)
 
 ### Community 40 - "Credencial GitHub do Worker"
-Cohesion: 0.14
-Nodes (9): resetGitHubCache(), call(), fakeGitHub(), HEAD, push(), setRole(), sha(), signup() (+1 more)
+Cohesion: 0.15
+Nodes (8): call(), fakeGitHub(), HEAD, push(), setRole(), sha(), signup(), env()
 
 ### Community 41 - "read_yaml"
 Cohesion: 0.12
-Nodes (20): data_root(), fixed_clock(), git_root(), has(), isolated_cache(), repo(), search_doc_ids(), _configure() (+12 more)
+Nodes (23): read_yaml(), User, type_key(), parse_visibility(), set_document_visibility(), set_type_visibility(), set_unit_visibility(), SharingError (+15 more)
 
 ### Community 42 - "proxy.js"
 Cohesion: 0.14
 Nodes (24): Contas no Worker do Cloudflare (D1), Níveis de conta (none, viewer, reader, contributor, organizer, editor), Ligar as contas (D1, GitHub App, segredos do Worker), Entrar com Google (OAuth), GitHub App do Worker (Knowledge Nexus contas), Só por convite (SIGNUP = invite), effectiveRole(), github() (+16 more)
 
 ### Community 43 - "Layout.tsx"
-Cohesion: 0.15
-Nodes (25): Identidade visual (pergaminho, azul-marinho e dourado), BRAND, Brand(), BrandIcon(), DefaultMark(), IconBooks(), IconCheckList(), IconHelp() (+17 more)
+Cohesion: 0.16
+Nodes (24): BRAND, Brand(), BrandIcon(), DefaultMark(), IconBooks(), IconCheckList(), IconHelp(), IconHome() (+16 more)
 
-### Community 44 - "base.py"
-Cohesion: 0.12
-Nodes (13): Check, _libreoffice_works(), run_checks(), _tesseract_langs(), _version(), MissingToolError, require(), which() (+5 more)
+### Community 44 - "shutil"
+Cohesion: 0.18
+Nodes (11): Check, _libreoffice_works(), run_checks(), _tesseract_langs(), _version(), _assemble(), expand_lotes(), _extract() (+3 more)
 
 ### Community 45 - "config.py"
-Cohesion: 0.24
-Nodes (7): DedupSettings, LimitSettings, PublishingSettings, _Section, Settings, SourceWeights, StorageSettings
+Cohesion: 0.20
+Nodes (13): DedupSettings, deep_merge(), _defaults(), LimitSettings, load_settings(), PublishingSettings, _Section, Settings (+5 more)
 
 ### Community 46 - "codeproject.py"
-Cohesion: 0.08
-Nodes (30): CodeProjectSettings, Manifest, ManifestFile, ManifestIgnored, bundle_id(), folder_name(), folder_of(), project_folders() (+22 more)
+Cohesion: 0.09
+Nodes (25): CodeProjectSettings, Manifest, ManifestFile, ManifestIgnored, build_bundle(), _code_ratio(), _dirs_of(), files_in() (+17 more)
 
-### Community 47 - "Skill /processar-deposito"
-Cohesion: 0.15
-Nodes (16): Skill /processar-deposito, nexus processar --json, nexus verificar, Resumo do resultado em pt-PT (novos, deduplicados, arrumados, A rever, propostas, erros), Ferramentas de sistema (Tesseract com por, Pandoc, LibreOffice), Estrutura do repositório de dados, deposito/<login>/ (entrada) e _erros/ (falhas com .log), documentos/<id>.yaml (cópia lógica por utilizador) (+8 more)
+### Community 47 - "CLAUDE.md do repositório de dados (template)"
+Cohesion: 0.16
+Nodes (18): Skill /processar-deposito, nexus processar --json, nexus verificar, Resumo do resultado em pt-PT (novos, deduplicados, arrumados, A rever, propostas, erros), Ferramentas de sistema (Tesseract com por, Pandoc, LibreOffice), CLAUDE.md do repositório de dados (template), Estrutura do repositório de dados, deposito/<login>/ (entrada) e _erros/ (falhas com .log) (+10 more)
 
 ### Community 48 - "sqlalchemy"
-Cohesion: 0.10
-Nodes (10): upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), Fase 5: abertura a outros utilizadores, Esquema relacional de partida para a fase 5 (+2 more)
+Cohesion: 0.12
+Nodes (6): upgrade(), upgrade(), upgrade(), upgrade(), upgrade(), upgrade()
 
-### Community 49 - "pdf.ts"
-Cohesion: 0.14
-Nodes (20): Drag, pageUnitsHeight(), closeOnRemoval(), openPdf(), pageSize(), PdfDocument, pdfOutline(), PdfPage (+12 more)
+### Community 49 - "DocumentViewer.tsx"
+Cohesion: 0.13
+Nodes (25): IMAGE_EXTS, OriginalPane(), useBinary(), Drag, pageUnitsHeight(), closeOnRemoval(), openPdf(), pageSize() (+17 more)
 
 ### Community 50 - "Configuração do Biome"
 Cohesion: 0.08
 Nodes (24): noAutofocus, noLabelWithoutControl, css, parser, files, includes, formatter, indentStyle (+16 more)
 
+### Community 51 - "Visão geral «só GitHub»"
+Cohesion: 0.18
+Nodes (6): GitHub Actions como worker (concurrency), Pesquisa FTS5 (texto original e normalizado), Ramo indices (órfão, um só commit), SQLite WASM em memória no browser (cache IndexedDB), meta.db (índice de metadados), pesquisa.db.gz (FTS5 pages_fts)
+
 ### Community 52 - "bundles.py"
-Cohesion: 0.11
-Nodes (11): BundleRef, FolderGroup, inherit(), weak(), collect_signals(), full_path(), group_folder(), Layout (+3 more)
+Cohesion: 0.14
+Nodes (11): bundle_id(), folder_name(), folder_of(), FolderGroup, project_folders(), _qualifies(), group_folder(), Layout (+3 more)
 
 ### Community 53 - "CLAUDE.md"
 Cohesion: 0.14
-Nodes (9): Excepção: material marcado Público (nexus visibilidade, nexus publicar, publishing.public_repo), Marcadores __OWNER__ e __APP_REPOSITORY__, README do repositório de dados (template), Canais de envio: interface, nexus vigiar ou deposito/__OWNER__/, Grafo do projecto (graphify), Acções no material ficam no histórico do repositório do dono (nome e email), Knowledge Nexus README, Interface em knowledge-nexus.github.io (só código) (+1 more)
+Nodes (8): Excepção: material marcado Público (nexus visibilidade, nexus publicar, publishing.public_repo), Marcadores __OWNER__ e __APP_REPOSITORY__, README do repositório de dados (template), Grafo do projecto (graphify), Acções no material ficam no histórico do repositório do dono (nome e email), Knowledge Nexus README, Knowledge Nexus (plataforma de estudo para o ensino superior), Repositório de dados privado processado pelo GitHub Actions
 
 ### Community 54 - "UploadPage.tsx"
-Cohesion: 0.14
-Nodes (22): UploadEntry, Known, prepareUpload(), Row, State, add(), onDrop(), send() (+14 more)
+Cohesion: 0.16
+Nodes (23): UploadEntry, Known, prepareUpload(), Row, State, UploadPage(), add(), onDrop() (+15 more)
 
 ### Community 55 - "test_serve.py"
-Cohesion: 0.10
-Nodes (17): _git(), test_a_broken_disk_exits_for_the_bat_to_restart_wsl(), test_a_broken_disk_in_the_update_check_also_exits(), test_app_update_is_seen_only_when_pull_is_safe(), test_busy_remote_is_not_an_error(), busy(), test_public_material_is_published_when_it_may_have_changed(), failing() (+9 more)
+Cohesion: 0.11
+Nodes (15): _git(), test_a_broken_disk_exits_for_the_bat_to_restart_wsl(), test_a_broken_disk_in_the_update_check_also_exits(), test_app_update_is_seen_only_when_pull_is_safe(), test_busy_remote_is_not_an_error(), test_public_material_is_published_when_it_may_have_changed(), failing(), test_quiet_remote_is_checked_without_fetching() (+7 more)
 
 ### Community 56 - "Document"
-Cohesion: 0.13
-Nodes (6): Document, HistoryEntry, Status, member_name(), eligibility(), pending()
+Cohesion: 0.07
+Nodes (11): Document, HistoryEntry, Status, choose_lead(), key(), member_name(), eligibility(), pending() (+3 more)
 
-### Community 57 - "CatalogTab.tsx"
-Cohesion: 0.23
-Nodes (15): ProposalRow, AcceptAll(), run(), catalogBundle(), CatalogTab(), defaultSlug(), Evidence(), InstitutionChoice (+7 more)
+### Community 57 - "en"
+Cohesion: 0.21
+Nodes (12): labels, labels, en, pt-PT, roles, keywords, labels, patterns (+4 more)
 
 ### Community 59 - "Utilitários e cofre de códigos"
 Cohesion: 0.21
 Nodes (19): encoder, ensureTable(), handleCodes(), key(), repoOf(), seal(), unseal(), base64url() (+11 more)
 
-### Community 60 - "._expand_archive"
-Cohesion: 0.27
-Nodes (3): Review, _Staging, is_archive_name()
+### Community 60 - "0001_esquema_base_fase_1.py"
+Cohesion: 0.25
+Nodes (7): upgrade(), Fase 5: abertura a outros utilizadores, Envio em partes de ficheiros grandes (> 10 MB), Lotes zip para muitos ficheiros (>= 20), Limites conhecidos (tamanho, tempo, privacidade, índice), Questões por decidir, Esquema relacional de partida para a fase 5
 
 ### Community 61 - "Configuração TypeScript"
 Cohesion: 0.11
 Nodes (17): compilerOptions, isolatedModules, jsx, lib, module, moduleResolution, noEmit, noFallthroughCasesInSwitch (+9 more)
 
 ### Community 62 - "devDependencies"
-Cohesion: 0.08
-Nodes (33): devDependencies, @biomejs/biome@^2.5.14, jsdom@^30.1.1, tailwindcss@^4.3.3, @tailwindcss/vite@^4.3.3, @testing-library/jest-dom@^7.0.1, @testing-library/react@^16.3.3, @testing-library/user-event@^14.6.7 (+25 more)
+Cohesion: 0.09
+Nodes (22): devDependencies, @biomejs/biome@^2.5.14, jsdom@^30.1.1, tailwindcss@^4.3.3, @testing-library/jest-dom@^7.0.1, @testing-library/react@^16.3.3, @testing-library/user-event@^14.6.7, @types/node@^26.6.3 (+14 more)
 
 ### Community 63 - "Git"
-Cohesion: 0.20
-Nodes (3): Git, public_key(), wait_until_quiet()
+Cohesion: 0.10
+Nodes (11): Git, publish_public(), commit_message(), indices_up_to_date(), process_and_publish(), ProcessResult, publish_index_branch(), _remote_indices_source() (+3 more)
 
-### Community 64 - "extraction"
-Cohesion: 0.22
-Nodes (9): extraction, ai_transcription_confidence, max_xlsx_cols, max_xlsx_rows, min_native_chars_per_page, ocr_dpi, ocr_languages, ocr_timeout_seconds (+1 more)
+### Community 64 - "classification"
+Cohesion: 0.04
+Nodes (44): archives, keep_whole, max_depth, max_entries, max_ratio, max_total_bytes, software_min_entries, software_other_ratio (+36 more)
 
 ### Community 65 - "GitHubDataSource"
-Cohesion: 0.16
-Nodes (5): guestName(), GitHubDataSource, nowIso(), pad(), yamlUpdate()
+Cohesion: 0.12
+Nodes (8): manifest.json (built_from, built_at, SHA-256), readCurrent(), guestName(), GitHubDataSource, nowIso(), pad(), yamlUpdate(), IndexManifest
 
-### Community 66 - "json"
-Cohesion: 0.11
-Nodes (14): docx_com_equacao(), _font(), imagem_texto(), notebook(), pasta_exemplo(), pdf_bytes(), pdf_digitalizado(), pptx_slides() (+6 more)
+### Community 66 - "gerar.py"
+Cohesion: 0.10
+Nodes (16): _auth_env(), docx_com_equacao(), _font(), imagem_texto(), notebook(), pasta_exemplo(), pdf_bytes(), pdf_digitalizado() (+8 more)
 
 ### Community 67 - "Record"
-Cohesion: 0.06
-Nodes (20): Record, Removal, Evidence, Generated, SourceRef, QuestionReview, Enrollments, Group (+12 more)
+Cohesion: 0.07
+Nodes (19): Assessment, CatalogBundle, CourseUnitLink, UnitEdition, Record, BundleRef, Removal, Evidence (+11 more)
 
 ### Community 68 - "ReaderPage"
-Cohesion: 0.20
-Nodes (15): MarksLayer(), StrokeShape(), ReaderPage(), finish(), onPointerDown(), onPointerMove(), newStrokeId(), rotatedBox() (+7 more)
+Cohesion: 0.33
+Nodes (9): ReaderPage(), finish(), onPointerDown(), onPointerMove(), newStrokeId(), simplify(), straighten(), strokeWidth() (+1 more)
 
 ### Community 69 - "Reader.tsx"
 Cohesion: 0.11
-Nodes (29): Modo de leitura (Reader), Marcas de leitura, OutlineEntry, ChromeButton(), imageSource(), OutlineList(), PageSource, saveLabel() (+21 more)
+Nodes (28): Modo de leitura (Reader), Markdown(), OutlineEntry, ChromeButton(), imageSource(), OutlineList(), PageSource, ReaderText() (+20 more)
 
 ### Community 70 - "Privacidade e CSP"
-Cohesion: 0.17
-Nodes (13): index.html (entrada da interface), Ícones da marca (/brand/icon-32, icon-64, icon-192), Worker nexus-ficheiros.nightmareftw.workers.dev, CSP da interface (connect-src api.github.com e Worker nexus-ficheiros; wasm-unsafe-eval), Página de privacidade, Dados da conta (nome, email, datas, nível; palavra-passe só como resumo PBKDF2), Base de dados Cloudflare D1 (contas, sessões, marcas de leitura), Entrar com Google (nome, email confirmado, identificador da conta) (+5 more)
+Cohesion: 0.36
+Nodes (8): Página de privacidade, Dados da conta (nome, email, datas, nível; palavra-passe só como resumo PBKDF2), Base de dados Cloudflare D1 (contas, sessões, marcas de leitura), Entrar com Google (nome, email confirmado, identificador da conta), Marcas de leitura (marcador, sublinhado, caneta), Sessão (identificador aleatório no browser; servidor guarda só um resumo), Tokens de cor da interface (paper, sheet, ink, pen, navy, gold, line), Pedidos do utilizador (mudar nome e palavra-passe; apagar a conta pelo dono)
 
 ### Community 71 - "annotations.ts"
 Cohesion: 0.13
-Nodes (29): draftKey(), dropDraft(), marksKey(), readDraft(), SAVE_DELAY_MS, scope(), useMarkEditor(), useSavedMarks() (+21 more)
+Nodes (30): draftKey(), dropDraft(), marksKey(), readDraft(), SAVE_DELAY_MS, SaveState, scope(), useMarkEditor() (+22 more)
 
 ### Community 72 - "Skill /rever-classificacoes"
-Cohesion: 0.17
-Nodes (16): Skill /inferir-catalogo, Rascunho de catálogo (instituição, cursos, cadeiras), nexus catalogo aceitar / rejeitar <id>, nexus catalogo exportar (formato nexus-catalogo), nexus catalogo importar <ficheiro>, nexus catalogo propostas --json, Skill /rever-classificacoes, nexus documento texto <id> --paginas (+8 more)
+Cohesion: 0.19
+Nodes (13): Skill /inferir-catalogo, Rascunho de catálogo (instituição, cursos, cadeiras), nexus catalogo aceitar / rejeitar <id>, nexus catalogo exportar (formato nexus-catalogo), nexus catalogo importar <ficheiro>, nexus catalogo propostas --json, Skill /rever-classificacoes, nexus documento texto <id> --paginas (+5 more)
 
 ### Community 73 - "github.js"
-Cohesion: 0.23
-Nodes (14): adminCache, adminLogin(), appJwt(), dataRepo(), der(), derLength(), HEADERS, importAppKey() (+6 more)
+Cohesion: 0.21
+Nodes (15): adminCache, adminLogin(), appJwt(), dataRepo(), der(), derLength(), HEADERS, importAppKey() (+7 more)
 
 ### Community 74 - "FakeGitHub"
 Cohesion: 0.22
 Nodes (7): b64decode(), decoder, encoder, FakeGitHub, FakeRepo, json(), setup()
 
-### Community 75 - "extract/__init__.py"
-Cohesion: 0.13
-Nodes (26): ExtractionSettings, PageMeta, clean_text(), ExtractionError, ExtractionResult, looks_mathematical(), PageText, archive_listing() (+18 more)
+### Community 75 - "pathlib"
+Cohesion: 0.09
+Nodes (37): ExtractionSettings, PageMeta, clean_text(), ExtractionError, ExtractionResult, looks_mathematical(), MissingToolError, PageText (+29 more)
 
-### Community 76 - "build_match"
-Cohesion: 0.22
-Nodes (5): build_match(), merge_hits(), SearchBackend, SearchHit, test_build_match_is_safe()
+### Community 76 - "index.html (entrada da interface)"
+Cohesion: 0.20
+Nodes (8): Canais de envio: interface, nexus vigiar ou deposito/__OWNER__/, index.html (entrada da interface), Ícones da marca (/brand/icon-32, icon-64, icon-192), Worker nexus-ficheiros.nightmareftw.workers.dev, CSP da interface (connect-src api.github.com e Worker nexus-ficheiros; wasm-unsafe-eval), Montagem da aplicação (#root e /src/main.tsx), CSP restrita da página de privacidade (default-src none), Interface em knowledge-nexus.github.io (só código)
 
 ### Community 77 - "formats/__init__.py"
 Cohesion: 0.14
-Nodes (9): current_version(), migrate(), _set_format_version(), _v1_visibility_inherits(), _v3_bundles(), _v4_bundle_lead_choice(), _v5_removed(), Procedimento para mudar FORMAT_VERSION do repositório de dados (+1 more)
+Nodes (8): current_version(), migrate(), _set_format_version(), _v1_visibility_inherits(), _v3_bundles(), _v4_bundle_lead_choice(), _v5_removed(), Procedimento para mudar FORMAT_VERSION do repositório de dados
 
 ### Community 78 - "index.js"
 Cohesion: 0.22
@@ -489,39 +485,39 @@ Nodes (10): CORS, decode(), routeGitHub(), routeWorker(), snapshot, withFakeGitH
 
 ### Community 81 - "Workflow Pages"
 Cohesion: 0.06
-Nodes (33): runs-on, steps, concurrency, cancel-in-progress, group, environment, needs, runs-on (+25 more)
+Nodes (34): Publicar a interface (Pages com GitHub Actions), runs-on, steps, concurrency, cancel-in-progress, group, environment, needs (+26 more)
 
 ### Community 82 - "serve.py"
+Cohesion: 0.12
+Nodes (9): GitError, RemoteBusy, is_offline(), only_personal(), remote_has_news(), Processamento local (nexus servir), test_push_logs_rejection_reason(), busy() (+1 more)
+
+### Community 83 - "ErrorBox"
+Cohesion: 0.12
+Nodes (46): Home(), PublicShell(), queryClient, Shell(), IconArrowRight(), Card(), Empty(), ErrorBox() (+38 more)
+
+### Community 84 - "dataclasses"
 Cohesion: 0.14
-Nodes (12): app_checkout(), app_has_update(), EnvironmentBroken, is_broken(), is_offline(), only_personal(), PublicState, publish_public_if_due() (+4 more)
-
-### Community 83 - "useApp"
-Cohesion: 0.09
-Nodes (65): Home(), PublicShell(), queryClient, Shell(), DocumentPreview(), hasOriginalView(), IMAGE_EXTS, OriginalPane() (+57 more)
-
-### Community 84 - "run.py"
-Cohesion: 0.08
-Nodes (15): fixed(), _Dumper, _str_representer(), write_json_if_changed(), write_text_if_changed(), kept(), write_extraction(), sha256_file() (+7 more)
+Nodes (7): _Dumper, _str_representer(), write_json_if_changed(), write_text_if_changed(), _render(), scaffold(), ScaffoldReport
 
 ### Community 85 - "env"
 Cohesion: 0.20
 Nodes (10): GH_TOKEN, GIT_AUTHOR_EMAIL, GIT_AUTHOR_NAME, GIT_COMMITTER_EMAIL, GIT_COMMITTER_NAME, NEXUS_PUBLICO_TOKEN, NEXUS_R2_ACCESS_KEY_ID, NEXUS_R2_ENDPOINT (+2 more)
 
 ### Community 87 - "Documento (cópia lógica por utilizador)"
-Cohesion: 0.19
-Nodes (9): _v2_duplicate_of(), Detecção de cópias ao depositar (ownedSha), Etapa 2: recepção (deduplicar, desempacotar, extrair), Guarda de originais no workflow do repositório de dados, Blob, Cópias e duplicados (duplicate_of, near_duplicates_dismissed), Documento (cópia lógica por utilizador), Estados do documento (received, extracted, classified, filed, enriched, reviewed) (+1 more)
+Cohesion: 0.16
+Nodes (10): _v2_duplicate_of(), Detecção de cópias ao depositar (ownedSha), Etapa 2: recepção (deduplicar, desempacotar, extrair), Guarda de originais no workflow do repositório de dados, Blob, Cópias e duplicados (duplicate_of, near_duplicates_dismissed), Documento (cópia lógica por utilizador), Grupo (fase 5) (+2 more)
 
-### Community 88 - "reclassificar"
-Cohesion: 0.20
-Nodes (10): reclassificar, on, push, workflow_dispatch, branches, paths, default, description (+2 more)
+### Community 88 - "nexus.yml"
+Cohesion: 0.08
+Nodes (25): concurrency, cancel-in-progress, group, reclassificar, jobs, pipeline, name, on (+17 more)
 
 ### Community 89 - "Scripts da interface"
 Cohesion: 0.22
 Nodes (9): scripts, build, dev, e2e, format, lint, preview, test (+1 more)
 
-### Community 90 - "Fase 2: enriquecimento, transcrição e banco de perguntas"
+### Community 90 - "Repositório de dados (privado)"
 Cohesion: 0.15
-Nodes (12): instalar.sh script, Fase 1 (concluída), Fase 2: enriquecimento, transcrição e banco de perguntas, Fase 3: pesquisa semântica, flashcards FSRS e simulados, Skills do Claude Code no repositório de dados, Extracção (texto/<sha>/meta.json), Flashcard (estado FSRS), Pergunta (banco de perguntas) (+4 more)
+Nodes (12): instalar.sh script, Fase 1 (concluída), Fase 2: enriquecimento, transcrição e banco de perguntas, Skills do Claude Code no repositório de dados, Token fine-grained guardado no browser, Criar o repositório de dados privado, Permissões do token fine-grained (Contents, Actions, Workflows, Metadata), Extracção (texto/<sha>/meta.json) (+4 more)
 
 ### Community 91 - "Migração das contas (D1)"
 Cohesion: 0.33
@@ -535,109 +531,105 @@ Nodes (5): @playwright/test@^1.63.0, snapshot, @playwright/test, fakeD1(), migra
 Cohesion: 0.25
 Nodes (7): app, ref, repository, classification, auto_file_threshold, format_version, owner
 
-### Community 94 - "search.py"
-Cohesion: 0.12
-Nodes (14): _code_fingerprint(), create_search_db(), _gzip(), PageRow, _prune_cache(), shard_files(), shard_key(), shard_name() (+6 more)
+### Community 94 - "builder.py"
+Cohesion: 0.05
+Nodes (37): Topic, effective_visibility(), is_public(), Visibility, build_indices(), BuildResult, _dump(), _file_info() (+29 more)
 
-### Community 95 - "publish.py"
-Cohesion: 0.11
-Nodes (12): GitError, RemoteBusy, default_cache_dir(), RunReport, commit_message(), indices_up_to_date(), process_and_publish(), ProcessResult (+4 more)
+### Community 95 - "Material público num repositório público à parte"
+Cohesion: 0.25
+Nodes (5): CSP estrita e noindex, Material público num repositório público à parte, Pipeline nexus processar, Publicação incremental (commit por item, índices a cada dez), Segurança e privacidade
 
 ### Community 96 - "pipeline.yml"
 Cohesion: 0.20
 Nodes (9): .github/workflows/nexus.yml do repositório de dados, jobs, processar, name, permissions, actions, contents, runs-on (+1 more)
 
-### Community 97 - "review.py"
-Cohesion: 0.15
-Nodes (12): write_unit(), CurricularUnit, CatalogProposal, accept_unit_proposal(), describe(), _get(), pending(), propose() (+4 more)
+### Community 97 - "run.py"
+Cohesion: 0.11
+Nodes (13): CatalogProposal, slugify(), inherit(), weak(), filed_name(), original_stem(), unique_name(), accept_unit_proposal() (+5 more)
 
-### Community 98 - "nexus.yml"
-Cohesion: 0.22
-Nodes (8): concurrency, cancel-in-progress, group, jobs, name, permissions, actions, contents
+### Community 98 - "MarksLayer.tsx"
+Cohesion: 0.33
+Nodes (8): Marcas de leitura, MarksLayer(), StrokeShape(), PAGE_UNITS, rotatedBox(), rotationTransform(), Stroke, strokePath()
 
-### Community 99 - "store.py"
-Cohesion: 0.07
-Nodes (37): CatalogError, _check_slug(), export_bundle(), _given(), import_bundle(), ImportReport, load_catalog(), _merge() (+29 more)
-
-### Community 100 - "load_settings"
-Cohesion: 0.32
-Nodes (7): deep_merge(), _defaults(), load_settings(), candidate_files(), test_settings_merge_overrides(), test_code_project_detection(), test_folder_of_courses_is_not_one_code_project()
+### Community 99 - "catalog_io.py"
+Cohesion: 0.09
+Nodes (29): CatalogError, _check_slug(), export_bundle(), _given(), import_bundle(), ImportReport, load_catalog(), _merge() (+21 more)
 
 ### Community 102 - "_Corpus"
 Cohesion: 0.22
 Nodes (3): _Corpus, spy(), spy()
 
-### Community 103 - "pt-PT com grafia pré-Acordo (nunca PT-BR)"
-Cohesion: 0.29
-Nodes (4): Opção file_uncertain_type (tipo por confirmar), file_uncertain_type, Campos obrigatórios para arrumar, nexus.yaml (definições e format_version)
-
-### Community 104 - "archives"
+### Community 103 - "vite.config.ts"
 Cohesion: 0.25
-Nodes (8): archives, keep_whole, max_depth, max_entries, max_ratio, max_total_bytes, software_min_entries, software_other_ratio
+Nodes (7): @tailwindcss/vite@^4.3.3, vite@^8.3.1, @vitejs/plugin-react@^6.1.1, devWithoutCsp, @tailwindcss/vite, vite, @vitejs/plugin-react
 
-### Community 105 - "classification"
-Cohesion: 0.25
-Nodes (8): classification, academic_year_start_month, auto_file_threshold, body_pages, enrollment_boost, header_chars, required_fields, required_for_assessments
+### Community 104 - "vocabularios.yaml"
+Cohesion: 0.43
+Nodes (5): Vocabulário do repositório de dados substitui o da aplicação, generic_terms, version, Vocabulários, catalogo/ (instituições, cursos, cadeiras, vocabulários)
 
-### Community 106 - "builder.py"
-Cohesion: 0.12
-Nodes (15): Topic, build_indices(), BuildResult, _dump(), _file_info(), _flatten_topics(), near_duplicate_pairs(), _strip_reasons() (+7 more)
+### Community 105 - "Simulado"
+Cohesion: 0.40
+Nodes (5): Fase 3: pesquisa semântica, flashcards FSRS e simulados, Flashcard (estado FSRS), Simulado, Tentativa (o modo tutor conta as dicas), Utilizador
 
-### Community 107 - "source_weights"
-Cohesion: 0.25
-Nodes (8): source_weights, archive, body, filename, header, layout, metadata, path
+### Community 106 - "deposit.py"
+Cohesion: 0.26
+Nodes (5): _catalog_failed(), deposit_status(), _failed(), _log_fields(), _short()
 
-### Community 108 - "with"
-Cohesion: 0.25
-Nodes (8): with, fetch-depth, filter, key, path, restore-keys, sparse-checkout, sparse-checkout-cone-mode
+### Community 107 - "title"
+Cohesion: 0.33
+Nodes (6): title, en, pt-PT, noun, words, work
+
+### Community 108 - "steps"
+Cohesion: 0.14
+Nodes (14): steps, id, if, name, run, uses, with, fetch-depth (+6 more)
 
 ### Community 117 - "app-ref"
 Cohesion: 0.20
 Nodes (10): default, description, type, app-ref, reclassify, on, workflow_call, default (+2 more)
 
-### Community 118 - "predefinicoes.yaml"
-Cohesion: 0.33
-Nodes (5): dedup, min_words, near_duplicate_max_hamming, limits, max_file_bytes
-
-### Community 121 - "code_projects"
-Cohesion: 0.33
-Nodes (6): code_projects, code_extensions, code_ratio, ignored_dirs, markers, min_code_files
+### Community 121 - "solution_origins"
+Cohesion: 0.40
+Nodes (5): solution_origins, is_fallback, keywords, labels, slug
 
 ### Community 126 - "test_index_publish.py"
-Cohesion: 0.18
-Nodes (11): alembic_config(), git(), _prepare(), test_alembic_baseline_matches_schema(), test_cli_end_to_end(), test_meta_db_contents(), test_process_and_publish_commits_and_indexes_each_batch(), test_process_and_publish_with_git() (+3 more)
+Cohesion: 0.21
+Nodes (13): git(), _prepare(), _row(), test_alembic_baseline_matches_schema(), test_cli_end_to_end(), test_meta_db_contents(), test_process_and_publish_commits_and_indexes_each_batch(), test_process_and_publish_with_git() (+5 more)
 
-### Community 129 - "pipeline"
-Cohesion: 0.29
-Nodes (7): pipeline, if, secrets, uses, with, app-ref, reclassify
+### Community 127 - "re"
+Cohesion: 0.09
+Nodes (19): config_dir(), TitleRule, _author_strength(), _authors(), _clean(), _from_file_name(), _has_phrase(), _plausible_author() (+11 more)
 
-### Community 131 - "steps"
-Cohesion: 0.33
-Nodes (6): steps, id, if, name, run, uses
+### Community 129 - "assessment_types"
+Cohesion: 0.50
+Nodes (4): assessment_types, keywords, patterns, slug
 
-### Community 133 - "main.tsx"
-Cohesion: 0.40
-Nodes (3): Montagem da aplicação (#root e /src/main.tsx), react-dom@^19.3.0, react-dom
+### Community 130 - "exam_seasons"
+Cohesion: 0.50
+Nodes (4): exam_seasons, keywords, labels, slug
+
+### Community 133 - "session.ts"
+Cohesion: 0.24
+Nodes (9): App(), signOutAccount(), WelcomeOrHome(), WelcomeRoute(), clearSession(), hasFlash(), loadSession(), read() (+1 more)
 
 ## Knowledge Gaps
-- **12 isolated node(s):** `nexus`, `UV_PROJECT_ENVIRONMENT`, `Chave de deploy com escrita para o repositório de dados`, `Tokens de cor da interface (paper, sheet, ink, pen, navy, gold, line)`, `Ferramentas de sistema (Tesseract com por, Pandoc, LibreOffice)` (+7 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 918 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **12 isolated node(s):** `nexus`, `UV_PROJECT_ENVIRONMENT`, `Ferramentas de sistema (Tesseract com por, Pandoc, LibreOffice)`, `_LEIA-ME.txt da pasta de depósito`, `Excepção: material marcado Público (nexus visibilidade, nexus publicar, publishing.public_repo)` (+7 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 937 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `normalize()` connect `Propostas de catálogo e texto` to `Estantes, cursos e configuração`, `store.py`, `MetaIndex`, `build_match`, `public.py`, `Regras de classificação contra erros conhecidos`, `run.py`, `Testes da classificação`, `text.py`, `Document`, `classifier.py`, `search.py`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
+- **Why does `normalize()` connect `Propostas de catálogo e texto` to `run.py`, `Estantes, cursos e configuração`, `catalog_io.py`, `pathlib`, `Visão geral «só GitHub»`, `Testes da classificação`, `units.py`, `Document`, `classifier.py`, `builder.py`, `re`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **Are the 61 inferred relationships involving `DataRepo` (e.g. with `Vocabularies` and `export_tree()`) actually correct?**
   _`DataRepo` has 61 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `nexus`, `UV_PROJECT_ENVIRONMENT`, `Chave de deploy com escrita para o repositório de dados` to the rest of the system?**
+- **What connects `nexus`, `UV_PROJECT_ENVIRONMENT`, `Ferramentas de sistema (Tesseract com por, Pandoc, LibreOffice)` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Testes do pipeline` be split into smaller, more focused modules?**
-  _Cohesion score 0.096579476861167 - nodes in this community are weakly interconnected._
-- **Why does `normalize()` connect `Estantes, cursos e configuração` to `LibraryPage.tsx`, `Propostas de catálogo e texto`, `MetaIndex`, `types.ts`, `useApp`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _Cohesion score 0.09754385964912281 - nodes in this community are weakly interconnected._
+- **Why does `normalize()` connect `Estantes, cursos e configuração` to `LibraryPage.tsx`, `Propostas de catálogo e texto`, `context.tsx`, `types.ts`, `Visão geral «só GitHub»`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Are the 23 inferred relationships involving `Document` (e.g. with `effective_visibility()` and `is_public()`) actually correct?**
   _`Document` has 23 INFERRED edges - model-reasoned connections that need verification._
 - **Should `LibraryPage.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06470588235294118 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0763888888888889 - nodes in this community are weakly interconnected._

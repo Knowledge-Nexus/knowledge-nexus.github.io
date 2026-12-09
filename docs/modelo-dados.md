@@ -8,7 +8,7 @@
 | Curso | `catalogo/<inst>/cursos/*.yaml` | grau; ligação às cadeiras com ano curricular e semestre (uma cadeira pode estar em vários cursos, também de outras instituições: `unit` é o slug da cadeira da mesma instituição ou a chave completa `<inst>/<slug>`) |
 | Unidade curricular | `catalogo/<inst>/ucs/*.yaml` | código, sigla, aliases, palavras-chave, docentes, ECTS, tópicos hierárquicos |
 | Edição da cadeira | dentro da cadeira (`editions`) | ano lectivo, docentes, método de avaliação, avaliações (tipo, época, número, data, peso, folha de consulta) |
-| Vocabulários | `catalogo/vocabularios.yaml` | tipos de documento, papéis, origens de resolução, tipos de avaliação, épocas; com rótulos i18n e âmbito opcional por instituição |
+| Vocabulários | `catalogo/vocabularios.yaml` | tipos de documento, papéis, origens de resolução, tipos de avaliação, épocas; com rótulos i18n e âmbito opcional por instituição; nos tipos, só de apresentação, a cor (`color`) e a regra do título nas listas (`title`: folhas numeradas, "Ficha 3 · Prática Laboratorial", ou obras, "título · autores") |
 | Utilizador | `utilizadores/<login>.yaml` | login GitHub, preferências (modo tutor), inscrições em cursos e em edições de cadeira, `sharing.units` e `sharing.types` (visibilidade escolhida por cadeira e por tipo de material) |
 | Grupo | `grupos/<slug>.yaml` | membros e papéis (usado na fase 5) |
 | Blob | `originais/` + `blob` no documento | SHA-256, tamanho, extensão, mime; único por repositório |

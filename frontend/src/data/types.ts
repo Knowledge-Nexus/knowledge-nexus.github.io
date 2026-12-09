@@ -123,6 +123,9 @@ export interface DocumentRow {
   words: number;
   rendition: string | null;
   pages_needing_transcription: number;
+  /** Partes do título pela regra do tipo ("Ficha 3", "Prática Laboratorial"; título e autores
+   * de uma obra), juntas com « · ». null: o nome do ficheiro (esquema 7). */
+  title_parts: string[] | null;
 }
 
 export interface InstitutionRow {

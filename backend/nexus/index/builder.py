@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 from collections.abc import Mapping
@@ -12,6 +13,7 @@ from typing import Any
 from sqlalchemy import create_engine, insert
 
 from nexus import FORMAT_VERSION, __version__, clock, questions
+from nexus.config import config_dir
 from nexus.datarepo.store import DataRepo
 from nexus.domain.catalog import Topic
 from nexus.domain.documents import Document, DocumentKind
@@ -20,6 +22,7 @@ from nexus.domain.vocab import VOCAB_KINDS
 from nexus.index import schema
 from nexus.index.deposit import deposit_status
 from nexus.index.search import SEARCH_SCHEMA_VERSION, PageRow, write_search_shards
+from nexus.index.titles import title_parts
 from nexus.pipeline.hashing import hamming
 
 META_DB = "meta.db"
@@ -144,6 +147,19 @@ def _question_rows(repo: DataRepo, documents: list[Document],
     return rows
 
 
+@functools.cache
+def builder_fingerprint() -> str:
+    """O código que constrói os índices e o vocabulário da aplicação (as cores e as regras dos
+    títulos que faltam na cópia do repositório de dados vêm dele). Vai no manifest: com outro
+    código, os índices publicados ficam desactualizados mesmo sem commits novos nos dados (uma
+    actualização da aplicação chega às listas sem ser preciso mexer em nada)."""
+    digest = hashlib.sha256()
+    for path in [*sorted(Path(__file__).parent.glob("*.py")), config_dir() / "vocabularios.yaml"]:
+        digest.update(path.name.encode())
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()[:16]
+
+
 def build_indices(repo: DataRepo, out: Path, built_from: str | None = None,
                   public: bool = False,
                   deferred: Mapping[str, tuple[str, str]] | None = None,
@@ -215,6 +231,7 @@ def build_indices(repo: DataRepo, out: Path, built_from: str | None = None,
         unit_key = c.value("unit")
         course_key = unit_course.get(unit_key) if unit_key else None
         first = doc.sources[0] if doc.sources else None
+        term = vocab.get("document_types", c.value("document_type"))
         doc_rows.append({
             "id": doc.id, "owner": doc.owner, "kind": doc.kind.value,
             "sha256": doc.blob.sha256, "size": doc.blob.size, "ext": doc.blob.ext,
@@ -258,6 +275,9 @@ def build_indices(repo: DataRepo, out: Path, built_from: str | None = None,
                           if extraction and extraction.rendition else None),
             "pages_needing_transcription": sum(
                 1 for p in extraction.pages if p.needs_ai_transcription) if extraction else 0,
+            "title_parts": title_parts(
+                first.path if first else doc.display_name, term,
+                extraction.metadata if extraction else {}, c.value("academic_year")),
         })
         if extraction is not None and doc.blob.sha256 not in seen_sha:
             seen_sha.add(doc.blob.sha256)
@@ -350,6 +370,7 @@ def build_indices(repo: DataRepo, out: Path, built_from: str | None = None,
     manifest = {
         "schema_version": schema.SCHEMA_VERSION,
         "search_schema_version": SEARCH_SCHEMA_VERSION,
+        "builder": builder_fingerprint(),
         "built_at": built_at,
         "built_from": None if public else built_from,
         "scope": "public" if public else "private",

@@ -23,7 +23,7 @@ from sqlalchemy import (
     Text,
 )
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 metadata = MetaData()
 
@@ -161,6 +161,9 @@ documents = Table(
     Column("words", Integer, nullable=False),
     Column("rendition", String(80)),
     Column("pages_needing_transcription", Integer, nullable=False),
+    # Esquema 7: as partes do título nas listas pela regra do tipo ("Ficha 3", "Prática
+    # Laboratorial"; "título da obra", "autores"), em `nexus.index.titles`. null: nenhuma.
+    Column("title_parts", JSON),
 )
 
 near_duplicates = Table(

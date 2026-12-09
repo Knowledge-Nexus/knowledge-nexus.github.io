@@ -19,7 +19,7 @@ from nexus import FORMAT_VERSION
 from nexus.datarepo.git import Git, GitError, RemoteBusy
 from nexus.datarepo.store import DataRepo
 from nexus.formats import migrate
-from nexus.index.schema import SCHEMA_VERSION
+from nexus.index.builder import builder_fingerprint
 from nexus.public import PublishError, publish_public
 from nexus.publish import process_and_publish
 
@@ -131,11 +131,12 @@ def serve_once(root: Path, remote: str = "origin", branch: str = "main",
 
 def public_key(git: Git) -> str:
     """Muda quando muda alguma coisa de que o material público depende (documentos, catálogo,
-    escolhas de visibilidade, texto, definições) ou o formato dos índices."""
+    escolhas de visibilidade, texto, definições) ou o código que constrói os índices."""
     # `ls-tree` omite o que ainda não existe (ex.: `gerado/`); o `rev-parse` parava no primeiro
     # caminho em falta e deixava de contar os seguintes.
     trees = git.run("ls-tree", "HEAD", "--", *PUBLIC_PATHS, check=False)
-    return hashlib.sha256(f"{SCHEMA_VERSION}/{FORMAT_VERSION}\n{trees}".encode()).hexdigest()
+    code = f"{builder_fingerprint()}/{FORMAT_VERSION}"
+    return hashlib.sha256(f"{code}\n{trees}".encode()).hexdigest()
 
 
 @dataclass
