@@ -5,14 +5,16 @@ import { IconGlobe, IconShield } from "../../components/icons";
 import { Button, buttonClass, Card, ErrorBox, PageHeader } from "../../components/ui";
 import { clearCache } from "../../data/cache";
 import { useApp } from "../../data/context";
+import { PreviewDataSource } from "../../data/preview";
 import { GitHubDataSource } from "../../data/source";
 import { academicYears, formatWhen, useLabels } from "../../lib/labels";
+import { isAccountPreview } from "../../lib/preview";
 import { managesAccounts } from "../../lib/ranks";
 import { AccountCard, AccountsManager } from "./AccountsManager";
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const { source, login, meta, notifyCommit, logout } = useApp();
+  const { source, login, meta, notifyCommit, logout, can } = useApp();
   const labels = useLabels(meta);
   const user = meta?.users().find((u) => u.login === login);
   const enrolled = new Set((user?.enrollments.units ?? []).map((u) => u.unit));
@@ -25,10 +27,12 @@ export function SettingsPage() {
     (d) => d.visibility === "public",
   ).length;
   const expiration = source instanceof GitHubDataSource ? source.client.tokenExpiration : null;
-  const guest = source instanceof GitHubDataSource ? source.guest : undefined;
   const account = source instanceof GitHubDataSource ? source.account : undefined;
   // O dono (com o token dele do GitHub): nem código de acesso nem conta.
   const owner = source instanceof GitHubDataSource && source.isOwner;
+  // Na pré-visualização («Ver como») não há conta nem código: mostra-se o que esse nível veria.
+  const previewRole = source instanceof PreviewDataSource ? source.previewRole : null;
+  const asAccount = Boolean(account) || (previewRole !== null && isAccountPreview(previewRole));
 
   async function save() {
     setError(null);
@@ -91,9 +95,14 @@ export function SettingsPage() {
       {!owner && account && managesAccounts(account.user.access) && (
         <AccountsManager token={account.token} manager />
       )}
+      {previewRole === "manager" && (
+        <Card title={t("accounts.admin.title")}>
+          <p className="text-sm text-ink-soft">{t("preview.manager_accounts")}</p>
+        </Card>
+      )}
       {/* «Só ver e descarregar» e contas: nada do que se segue é para eles (são escolhas do
           dono: partilha e inscrições). */}
-      {guest?.scope !== "read" && !account && !owner && (
+      {!asAccount && !owner && can.visibility && (
         <Card title={t("settings.sharing")}>
           <div className="space-y-2 text-sm">
             <p className="text-ink-soft">{t("settings.sharing_intro")}</p>
@@ -105,7 +114,7 @@ export function SettingsPage() {
           </div>
         </Card>
       )}
-      {guest?.scope !== "read" && !account && (
+      {!asAccount && can.configure && (
         <Card title={t("settings.enrollments")}>
           <div className="space-y-3 text-sm">
             <ul className="grid gap-1 sm:grid-cols-2">

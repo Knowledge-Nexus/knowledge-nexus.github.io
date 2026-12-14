@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { FieldValue, Reason } from "../data/types";
-import { IconPencil } from "./icons";
+import { IconPencil, IconSearch } from "./icons";
 
 export function PageHeader(props: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
@@ -268,5 +268,26 @@ export function EditButton(props: { label: string; onClick: () => void; classNam
     >
       <IconPencil size={15} />
     </button>
+  );
+}
+
+/** Caixa de pesquisa em pílula (página da cadeira, «Por arrumar»). O rótulo é o placeholder. */
+export function SearchField(props: {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+}) {
+  return (
+    <label className="search-field flex min-w-56 flex-1 items-center gap-2 rounded-full border border-line-strong bg-sheet px-3 py-1.5 text-sm focus-within:border-pen focus-within:ring-2 focus-within:ring-pen/30 sm:max-w-sm">
+      <IconSearch size={15} className="shrink-0 text-muted" />
+      <input
+        type="search"
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        placeholder={props.label}
+        aria-label={props.label}
+        className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
+      />
+    </label>
   );
 }

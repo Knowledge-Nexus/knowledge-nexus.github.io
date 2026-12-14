@@ -15,7 +15,10 @@
     "home_hint": "Resumo e próximos passos",
     "upload_hint": "Enviar ficheiros, sem arrumar",
     "library_hint": "O teu material, por cadeira",
+    "library_hint_shared": "Todo o material, por cadeira",
     "review_hint": "Confirmar as dúvidas",
+    "unfiled": "Por arrumar",
+    "unfiled_hint": "O que ainda falta confirmar",
     "search_hint": "Encontrar em todo o texto",
     "view_only": "Só ver e descarregar",
     "view_only_hint": "Este acesso não muda nada no material.",
@@ -235,9 +238,18 @@
     "search_empty": "Nada nesta cadeira corresponde a «{{query}}».",
     "confirm_types": "Confirmar o tipo ({{count}})",
     "types_confirmed_one": "Tipo confirmado em {{count}} documento.",
-    "types_confirmed_other": "Tipo confirmado em {{count}} documentos.",
-    "unfiled_view_only": "Ainda por arrumar",
-    "unfiled_view_only_help": "Documentos que o dono ainda não confirmou. Podes abri-los e descarregá-los na mesma."
+    "types_confirmed_other": "Tipo confirmado em {{count}} documentos."
+  },
+  "unfiled": {
+    "title": "Por arrumar",
+    "intro": "Material que ainda não está arrumado numa cadeira: o site não teve a certeza da cadeira, do tipo ou do ano lectivo, e ainda ninguém o confirmou.",
+    "open_download": "Podes abri-lo e descarregá-lo na mesma.",
+    "open_read": "Podes abri-lo e lê-lo na mesma.",
+    "yours": "O que depositas também aparece aqui enquanto espera.",
+    "search": "Procurar no que está por arrumar…",
+    "no_unit": "Sem cadeira sugerida",
+    "empty": "Está tudo arrumado.",
+    "library_link": "material que ainda não foi arrumado numa cadeira. Ver a lista"
   },
   "document": {
     "not_found": "Documento não encontrado.",
@@ -419,9 +431,11 @@
     "afternoon": "Boa tarde",
     "evening": "Boa noite",
     "subtitle": "Aqui está o estado da tua biblioteca de estudo.",
+    "subtitle_organizer": "Aqui está o estado desta biblioteca: o material e o que falta arrumar.",
     "documents": "documentos",
     "units": "cadeiras",
     "to_review": "por rever",
+    "unfiled": "por arrumar",
     "your_units": "As tuas cadeiras",
     "recent": "Adicionados recentemente",
     "review_cta": "{{count}} documento(s) à espera de confirmação",
@@ -438,7 +452,9 @@
     "step_review": "Confirmar o que ficou em dúvida",
     "step_done": "feito",
     "how_link": "Como funciona?",
-    "subtitle_view_only": "Podes ver e descarregar todo o material desta biblioteca."
+    "subtitle_view_only": "Podes ver e descarregar todo o material desta biblioteca.",
+    "subtitle_contributor": "Podes estudar todo o material desta biblioteca e depositar material novo.",
+    "subtitle_viewer": "Podes ver e ler todo o material desta biblioteca, aqui no site."
   },
   "visibility": {
     "private": "Privada",
@@ -478,52 +494,161 @@
   },
   "guide": {
     "title": "Como funciona",
-    "subtitle": "Em quatro passos: tu envias, o site arruma, tu confirmas o que ficou em dúvida e depois é só estudar.",
-    "steps": [
-      {
-        "title": "1. Indica as tuas cadeiras",
+    "subtitle": {
+      "owner": "Em quatro passos: tu envias, o site arruma, tu confirmas o que ficou em dúvida e depois é só estudar.",
+      "organizer": "Ajudas a manter esta biblioteca arrumada: depositas material, confirmas o que o site não arrumou com certeza e estudas como toda a gente.",
+      "contributor": "Podes estudar todo o material desta biblioteca e enviar material novo. Onde fica cada ficheiro, confirma-o quem arruma a biblioteca.",
+      "reader": "Tens acesso a todo o material desta biblioteca para ler, procurar e descarregar. Não mudas nada: vês o que o dono arrumou.",
+      "viewer": "Tens acesso a todo o material desta biblioteca para ler e procurar, aqui no site. Não descarregas ficheiros nem mudas nada.",
+      "visitor": "Esta é a página pública: o material que o dono escolheu partilhar. Podes ler, procurar e descarregar sem entrar."
+    },
+    "step": {
+      "configure": {
+        "title": "Indica as tuas cadeiras",
         "text": "Diz qual é a tua instituição e as cadeiras que tens. Se preferires, envia logo o material: o site reconhece as siglas das pastas (por exemplo UC/ED/) e propõe-nas em «A rever».",
         "cta": "Configurar"
       },
-      {
-        "title": "2. Deposita o material",
+      "deposit": {
+        "title": "Deposita o material",
         "text": "Larga ficheiros ou pastas inteiras em «Depositar», tal como os tens no computador: PDFs, slides, fotografias, código, zips. Não precisas de organizar nada.",
         "cta": "Depositar"
       },
-      {
-        "title": "3. Confirma o que ficou em dúvida",
+      "review": {
+        "title": "Confirma o que ficou em dúvida",
         "text": "Em 1 a 3 minutos, cada ficheiro é lido e arrumado por cadeira, tipo e ano lectivo. Quando o site não tem a certeza, não adivinha: pede-te para confirmar em «A rever», com uma sugestão.",
         "cta": "Ver «A rever»"
       },
-      {
-        "title": "4. Estuda",
+      "study": {
+        "title": "Estuda",
         "text": "Na «Biblioteca» encontras tudo por cadeira e tipo (enunciados, resoluções, fichas, slides). Na «Pesquisa» procuras qualquer palavra dentro dos documentos e abres logo a página certa.",
         "cta": "Abrir a biblioteca"
+      },
+      "deposit_shared": {
+        "title": "Deposita material",
+        "text": "Larga ficheiros ou pastas inteiras em «Depositar», tal como os tens. O site lê cada um e arruma-o por cadeira, tipo e ano lectivo.",
+        "cta": "Depositar"
+      },
+      "review_shared": {
+        "title": "Arruma o que ficou em dúvida",
+        "text": "Quando o site não tem a certeza, o ficheiro espera em «A rever», com o motivo e uma sugestão. Confirma ou corrige a cadeira, o tipo e o ano; também mudas nomes, juntas ficheiros num conjunto ou removes o que não interessa (pode ser reposto).",
+        "cta": "Ver «A rever»"
+      },
+      "send": {
+        "title": "Envia material novo",
+        "text": "Em «Depositar» largas ficheiros ou pastas tal como os tens: PDFs, slides, fotografias, código. Não precisas de organizar nada: o site lê cada um e arruma-o por cadeira, tipo e ano lectivo.",
+        "cta": "Depositar"
+      },
+      "unfiled": {
+        "title": "Acompanha o que falta arrumar",
+        "text": "Quando o site não tem a certeza de onde fica um ficheiro, ele espera em «Por arrumar» até quem arruma a biblioteca o confirmar. Entretanto já o podes abrir.",
+        "cta": "Ver «Por arrumar»"
+      },
+      "library": {
+        "title": "Explora a biblioteca",
+        "text": "As cadeiras estão em estantes, por curso e ano. Em cada cadeira o material está separado por tipo (enunciados, resoluções, fichas, slides…) e ano lectivo, e «Procurar nesta cadeira…» filtra a lista.",
+        "cta": "Abrir a biblioteca"
+      },
+      "search": {
+        "title": "Procura em todo o texto",
+        "text": "Na «Pesquisa» encontras qualquer palavra dentro dos documentos, também nos digitalizados, e abres logo a página certa.",
+        "cta": "Pesquisar"
+      },
+      "read": {
+        "title": "Lê e faz as tuas marcas",
+        "text": "«Ler» abre o documento sozinho, página a página ou como um livro aberto. Tens marcador, sublinhado e caneta: as marcas são só tuas, e «Ver o original» mostra-o sem elas."
+      },
+      "download": {
+        "title": "Descarrega",
+        "text": "Cada documento tem «Descarregar original». Na cadeira, «Descarregar tudo» junta o material num zip, ou só os ficheiros que escolheres."
+      },
+      "practice": {
+        "title": "Pratica a programar",
+        "text": "Nos enunciados com exercícios de programação, «Programar» abre o enunciado ao lado de um editor: escreves e corres o código (Python, JavaScript, C, C++, Java, SQL, HTML) no próprio browser."
       }
-    ],
+    },
     "faq_title": "Perguntas frequentes",
-    "faq": [
-      {
+    "faq": {
+      "who_sees": {
         "q": "Quem vê o meu material?",
         "a": "Só tu. Tudo fica no teu repositório privado no GitHub. Se quiseres partilhar uma cadeira ou um documento, escolhe «Pública» nessa cadeira ou nesse documento; podes voltar atrás quando quiseres."
       },
-      {
+      "duplicates": {
         "q": "E se enviar o mesmo ficheiro duas vezes?",
         "a": "Não há problema: ficheiros iguais são guardados uma só vez."
       },
-      {
+      "safe": {
         "q": "O site pode estragar ou apagar os meus ficheiros?",
         "a": "Não. Os originais nunca são alterados nem apagados; o que o site cria (texto, índices) pode ser refeito a qualquer momento."
       },
-      {
+      "why_review": {
         "q": "Porque é que um documento está em «A rever»?",
         "a": "Porque faltou certeza sobre a cadeira, o tipo ou o ano. Aparece o motivo e uma sugestão; basta confirmar ou corrigir."
       },
-      {
+      "how_long": {
         "q": "Quanto tempo demora?",
         "a": "Normalmente 1 a 3 minutos depois de enviares. O estado aparece no canto da barra lateral."
+      },
+      "organizer_safe": {
+        "q": "Posso estragar alguma coisa ao arrumar?",
+        "a": "Não. Os originais nunca são alterados nem apagados: o que mudas é a classificação (cadeira, tipo, ano, nome). Um ficheiro removido fica em «Removidos», em «A rever», e pode ser reposto."
+      },
+      "signed": {
+        "q": "Fica registado o que faço?",
+        "a": "Sim: cada alteração fica no histórico do repositório com o teu nome, por isso o dono sabe quem fez o quê."
+      },
+      "visibility": {
+        "q": "Posso tornar material público?",
+        "a": "Sim: na cadeira, em cada tipo ou em cada documento escolhes «Privada» ou «Pública». O que é público aparece na página pública, para quem não tem sessão; o resto nunca sai do repositório privado."
+      },
+      "no_visibility": {
+        "q": "Posso tornar material público?",
+        "a": "Não: escolher o que é público é com o dono (e com quem ele escolher para isso)."
+      },
+      "accounts": {
+        "q": "Como dou acesso a outras pessoas?",
+        "a": "Nas Definições, em «Contas»: dás acesso a quem pede, escolhes o nível (até Editor), pões prazos, suspendes e convidas. Dar o nível Gestor e os códigos de acesso são só do dono."
+      },
+      "send_where": {
+        "q": "O que acontece ao que envio?",
+        "a": "Em 1 a 3 minutos cada ficheiro é lido e arrumado na cadeira certa. Quando o site não tem a certeza, fica em «Por arrumar» até quem arruma a biblioteca o confirmar. Ficheiros iguais guardam-se uma só vez."
+      },
+      "why_not_organize": {
+        "q": "Porque não posso arrumar eu?",
+        "a": "O teu acesso é para estudar e contribuir com material. Arrumar (confirmar cadeiras, mudar nomes, remover) é de quem organiza a biblioteca; se vires algo fora do sítio, diz ao dono."
+      },
+      "unfiled_why": {
+        "q": "O que é «Por arrumar»?",
+        "a": "Material que o site ainda não arrumou numa cadeira, porque não teve a certeza da cadeira, do tipo ou do ano, e que ainda ninguém confirmou. Já o podes abrir; quando for arrumado, passa para a cadeira certa na biblioteca."
+      },
+      "marks": {
+        "q": "Quem vê as minhas marcas?",
+        "a": "Só tu. Com uma conta, ficam guardadas na conta e vês-las em qualquer browser; com um código de acesso, ficam só neste browser."
+      },
+      "practice": {
+        "q": "Posso resolver os exercícios no site?",
+        "a": "Sim. Nos enunciados, «Programar» abre um editor ao lado do enunciado, com vários exercícios, e corre o código no próprio browser. As tuas resoluções ficam guardadas para ti, e também podes ver as de outras pessoas."
+      },
+      "change": {
+        "q": "Posso mudar alguma coisa?",
+        "a": "Não: o teu acesso é só para estudar. O que vês é o que o dono arrumou; se encontrares algo fora do sítio, diz-lhe."
+      },
+      "no_download": {
+        "q": "Porque não consigo descarregar?",
+        "a": "O teu acesso é só para ver no site: os botões de descarga não aparecem e as páginas levam o teu nome por cima. Se precisares de um ficheiro, pede-o ao dono."
+      },
+      "what_public": {
+        "q": "Que material é este?",
+        "a": "O que o dono escolheu partilhar. O resto continua privado e não aparece aqui."
+      },
+      "marks_local": {
+        "q": "Posso fazer marcas?",
+        "a": "Sim, no modo de leitura. Sem sessão, ficam só neste browser."
+      },
+      "more_access": {
+        "q": "Como tenho acesso a mais material?",
+        "a": "Pede-o ao dono. Ele pode dar-te uma conta (em «Entrar» crias a tua) ou um código de acesso."
       }
-    ]
+    }
   },
   "courses": {
     "label": "Cursos:",
@@ -1180,6 +1305,7 @@
     "switch": "Ver como",
     "exit": "Sair da pré-visualização",
     "blocked": "Pré-visualização: nada foi gravado. Sai da pré-visualização para fazer alterações.",
+    "manager_accounts": "Aqui um Gestor vê a lista das contas: dá acesso a quem pede, muda níveis (até Editor), prazos e estados, convida e repõe palavras-passe. Na pré-visualização a lista não aparece; as contas geres tu na Administração.",
     "watermark": "Pré-visualização · {{role}}",
     "roles": {
       "viewer": "Observador",

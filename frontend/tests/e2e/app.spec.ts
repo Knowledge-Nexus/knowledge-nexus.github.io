@@ -382,6 +382,12 @@ test("visitante vê só o material público, sem token", async ({ page }) => {
   await expect(page.locator("mark").first()).toBeVisible();
   await page.getByLabel("Procura em todo o material partilhado…").fill("matrizes");
   await expect(page.getByText(/0 resultado\(s\)|Sem resultados/)).toBeVisible();
+  // «Como funciona» de quem visita: ler, procurar e descarregar, e como ter mais acesso.
+  await page.getByRole("link", { name: "Como funciona" }).first().click();
+  await expect(page.getByText(/Esta é a página pública/)).toBeVisible();
+  await expect(page.getByText("4. Descarrega")).toBeVisible();
+  await expect(page.getByText("Como tenho acesso a mais material?")).toBeVisible();
+  await expect(page.getByText(/Depositar/)).toHaveCount(0);
   expect(apiCalls).toBe(0);
   expect(errors).toEqual([]);
 });
@@ -1394,6 +1400,69 @@ test("administração: só o dono a vê e «Ver como» mostra o site de cada ní
   await expect(page.getByRole("button", { name: "Ver como Leitor" })).toBeVisible();
   await expect(page.getByText(/Pré-visualização: a ver como/)).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Depositar" })).toBeVisible();
+});
+
+test("cada nível tem o seu «Como funciona» e quem não arruma vê «Por arrumar» à parte", async ({
+  page,
+}) => {
+  const fake = await withFakeGitHub(page);
+  await login(page, fake);
+  const nav = page.getByRole("navigation", { name: "principal" });
+  // O dono: os quatro passos de sempre, e «A rever» em vez de «Por arrumar».
+  await page.getByRole("link", { name: "Como funciona" }).first().click();
+  await expect(page.getByText("1. Indica as tuas cadeiras")).toBeVisible();
+  await expect(nav.getByRole("link", { name: /Por arrumar/ })).toHaveCount(0);
+
+  // Observador: «Por arrumar» no menu, com a lista à parte (e não na biblioteca).
+  await openAdmin(page, "Ver como");
+  await page.getByRole("button", { name: "Ver como Observador" }).click();
+  await expect(nav.getByRole("link", { name: /A rever/ })).toHaveCount(0);
+  await nav.getByRole("link", { name: /Por arrumar/ }).click();
+  await expect(page.getByRole("heading", { name: "Por arrumar", exact: true })).toBeVisible();
+  await expect(page.getByText(/Podes abri-lo e lê-lo na mesma/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sem cadeira sugerida" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Procurar no que está por arrumar…" }).fill("ficha");
+  await expect(page.getByText("1 documento", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Física Geral/ })).toHaveCount(0);
+  await nav.getByRole("link", { name: "Biblioteca", exact: true }).click();
+  await expect(page.getByRole("link", { name: /^Por arrumar \(4\)/ })).toBeVisible();
+  await expect(page.getByText("grafos_ficha2.pdf")).toHaveCount(0);
+  await page.getByRole("link", { name: "Como funciona" }).first().click();
+  await expect(page.getByText("4. Pratica a programar")).toBeVisible();
+  await expect(page.getByText("Porque não consigo descarregar?")).toBeVisible();
+  await expect(page.getByText(/Indica as tuas cadeiras/)).toHaveCount(0);
+  await expect(page.getByText("Só ver e descarregar", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("complementary").getByText("Observador")).toBeVisible();
+
+  // Colaborador: envia material e acompanha o que falta arrumar.
+  const switchTo = (role: string) =>
+    page.getByRole("combobox", { name: "Ver como" }).selectOption(role);
+  await switchTo("contributor");
+  await expect(page.getByText("1. Envia material novo")).toBeVisible();
+  await expect(page.getByText("2. Acompanha o que falta arrumar")).toBeVisible();
+  await page.getByRole("link", { name: "Ver «Por arrumar» →" }).click();
+  await expect(page.getByText(/O que depositas também aparece aqui/)).toBeVisible();
+
+  // Organizador: arruma em «A rever» («Por arrumar» leva lá) e não escolhe o que é público.
+  await switchTo("organizer");
+  await expect(page).toHaveURL(/#\/rever/);
+  await page.getByRole("link", { name: "Como funciona" }).first().click();
+  await expect(page.getByText("2. Arruma o que ficou em dúvida")).toBeVisible();
+  await page.getByText("Posso tornar material público?").click();
+  await expect(page.getByText(/escolher o que é público é com o dono/)).toBeVisible();
+  await nav.getByRole("link", { name: /Início/ }).click();
+  await expect(
+    page.getByText("Aqui está o estado desta biblioteca", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Primeiros passos" })).toHaveCount(0);
+
+  // Gestor: nas Definições, as contas (que a pré-visualização não mostra), sem as inscrições.
+  await switchTo("manager");
+  await page.getByRole("link", { name: "Definições" }).first().click();
+  await expect(page.getByText(/Aqui um Gestor vê a lista das contas/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Inscrições" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Partilha" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Sair da pré-visualização" }).click();
 });
 
 test("acesso temporário: o dono cria um código e outra pessoa entra com ele", async ({ page }) => {

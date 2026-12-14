@@ -164,6 +164,26 @@ como público.
   (`PreviewBanner`) diz como quem se está a ver, troca de nível e sai. É só uma vista da
   interface: os limites a sério são os do Worker (`checkCommit`) e os do token.
 
+### O que cada perfil vê
+- O perfil vem das capacidades (`lib/profile.ts`, `accessProfile`): dono, organizador
+  (`organize`: contas Organizador, Editor e Gestor, e o código «Acesso total»), colaborador
+  (`upload`), leitor (`download`: conta Leitor e código «Só ver e descarregar»), observador
+  (nem descarregar) e visitante (página pública). «Ver como» usa o mesmo cálculo.
+- **«Por arrumar»** (`features/library/UnfiledPage.tsx`, `/por-arrumar` e
+  `/publico/por-arrumar`): quem não arruma não abre «A rever», por isso o material que ainda
+  não está numa cadeira tem um separador próprio na barra lateral (com o número), agrupado
+  pela cadeira sugerida e com uma caixa de pesquisa. Na biblioteca fica só uma ligação, e as
+  listas mostram «Por arrumar» em vez de «A rever». Quem arruma é levado para `/rever`.
+- **«Como funciona»** (`features/help/HelpPage.tsx`, `lib/guide.ts`): quatro passos e
+  perguntas frequentes por perfil (`guide.subtitle.<perfil>`, `guide.step.<id>`,
+  `guide.faq.<id>`); só ligam a páginas que esse perfil abre (há um teste). O do organizador
+  muda com a partilha (`visibility`) e com a gestão de contas (Gestor). A página pública
+  também o tem (`/publico/ajuda`).
+- **Início** (`HomePage.tsx`): subtítulo por perfil; «Primeiros passos» só para quem
+  configura; o terceiro número é «por rever» (quem arruma) ou «por arrumar» (os outros).
+- **Definições** na pré-visualização: um nível de conta não vê inscrições nem partilha, e o
+  Gestor vê onde ficaria a lista das contas (`isAccountPreview`).
+
 ## Classificação (heurística, explicável)
 
 - **Sinais:** cada um tem um peso configurável.

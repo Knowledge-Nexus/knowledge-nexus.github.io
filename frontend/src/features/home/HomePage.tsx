@@ -4,6 +4,7 @@ import { IconArrowRight, IconCheckList, IconInbox } from "../../components/icons
 import { buttonClass, Card, Empty, ErrorBox, PageHeader, Spinner } from "../../components/ui";
 import { useApp } from "../../data/context";
 import { useLabels } from "../../lib/labels";
+import { useAccessProfile } from "../help/HelpPage";
 import { DocumentLink } from "../library/LibraryPage";
 import { UnitBook } from "../library/UnitBook";
 
@@ -14,14 +15,32 @@ function greeting(): "morning" | "afternoon" | "evening" {
   return "evening";
 }
 
-function Stat(props: { value: number; label: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-sheet px-3 py-3 sm:px-5 sm:py-4">
+function Stat(props: { value: number; label: string; to?: string }) {
+  const className = "rounded-2xl border border-line bg-sheet px-3 py-3 sm:px-5 sm:py-4";
+  const body = (
+    <>
       <p className="font-serif text-2xl font-semibold text-ink sm:text-3xl">{props.value}</p>
       <p className="text-xs text-muted sm:text-sm">{props.label}</p>
-    </div>
+    </>
+  );
+  return props.to ? (
+    <Link to={props.to} className={`${className} transition hover:border-pen/40`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={className}>{body}</div>
   );
 }
+
+/** O subtítulo do Início: o que esta pessoa pode fazer aqui. */
+const SUBTITLES = {
+  owner: "home.subtitle",
+  organizer: "home.subtitle_organizer",
+  contributor: "home.subtitle_contributor",
+  reader: "home.subtitle_view_only",
+  viewer: "home.subtitle_viewer",
+  visitor: "public.subtitle",
+} as const;
 
 /** Lista de primeiros passos, visível até estarem todos feitos. */
 function FirstSteps(props: { catalog: boolean; documents: number; review: number }) {
@@ -69,8 +88,9 @@ function FirstSteps(props: { catalog: boolean; documents: number; review: number
 
 export function HomePage() {
   const { t } = useTranslation();
-  const { meta, login, indexLoading, indexError, readOnly, visitor, to } = useApp();
+  const { meta, login, indexLoading, indexError, readOnly, visitor, to, can } = useApp();
   const labels = useLabels(meta);
+  const profile = useAccessProfile();
   if (indexError) return <ErrorBox error={indexError} />;
   if (indexLoading) return <Spinner />;
 
@@ -78,26 +98,30 @@ export function HomePage() {
   const stats = meta?.unitStats(login) ?? new Map<string, { filed: number; total: number }>();
   const recent = meta?.recent(login) ?? [];
   const noCatalog = !meta || labels.units.length === 0;
+  // Quem arruma vê o que está por rever; os outros, o que ainda está por arrumar (só para ler).
+  const unfiled = readOnly ? (meta?.unfiled(login).length ?? 0) : 0;
+  const thirdStat = !readOnly || unfiled > 0;
 
   return (
     <div className="space-y-8">
       {visitor ? (
         <PageHeader title={t("public.title")} subtitle={t("public.subtitle", { owner: login })} />
       ) : (
-        <PageHeader
-          title={t(`home.${greeting()}`)}
-          subtitle={t(readOnly ? "home.subtitle_view_only" : "home.subtitle")}
-        />
+        <PageHeader title={t(`home.${greeting()}`)} subtitle={t(SUBTITLES[profile])} />
       )}
 
-      {!readOnly && (
+      {/* Os primeiros passos (configurar, depositar, rever) são de quem configura o repositório. */}
+      {can.configure && (
         <FirstSteps catalog={!noCatalog} documents={counts.total} review={counts.review} />
       )}
 
-      <div className={`grid gap-2 sm:gap-3 ${readOnly ? "grid-cols-2" : "grid-cols-3"}`}>
+      <div className={`grid gap-2 sm:gap-3 ${thirdStat ? "grid-cols-3" : "grid-cols-2"}`}>
         <Stat value={counts.total} label={t("home.documents")} />
         <Stat value={labels.units.length} label={t("home.units")} />
-        {!readOnly && <Stat value={counts.review} label={t("home.to_review")} />}
+        {!readOnly && <Stat value={counts.review} label={t("home.to_review")} to={to("/rever")} />}
+        {readOnly && unfiled > 0 && (
+          <Stat value={unfiled} label={t("home.unfiled")} to={to("/por-arrumar")} />
+        )}
       </div>
 
       {counts.review > 0 && !readOnly && (
@@ -115,7 +139,7 @@ export function HomePage() {
 
       {noCatalog && visitor ? (
         <Empty>{t("public.unavailable")}</Empty>
-      ) : noCatalog && readOnly ? (
+      ) : noCatalog && !can.configure ? (
         <Empty>{t("library.empty")}</Empty>
       ) : noCatalog ? (
         <Empty
@@ -131,7 +155,7 @@ export function HomePage() {
         <section>
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="font-serif text-xl font-semibold">
-              {t(readOnly ? "home.units_shared" : "home.your_units")}
+              {t(profile === "owner" ? "home.your_units" : "home.units_shared")}
             </h2>
             <Link to={to("/biblioteca")} className="shrink-0 text-sm text-pen hover:underline">
               {t("home.all_library")}
@@ -145,7 +169,7 @@ export function HomePage() {
         </section>
       )}
 
-      {recent.length > 0 || readOnly ? (
+      {recent.length > 0 || !can.upload ? (
         recent.length > 0 && (
           <Card title={t("home.recent")}>
             <div className="divide-y divide-line">

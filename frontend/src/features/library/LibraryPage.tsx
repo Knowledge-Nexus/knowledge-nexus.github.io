@@ -2,7 +2,7 @@ import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { FileBadge } from "../../components/FileBadge";
-import { IconDownload, IconGlobe, IconLock, IconSearch, IconStack } from "../../components/icons";
+import { IconDownload, IconGlobe, IconLock, IconStack } from "../../components/icons";
 import {
   Badge,
   Button,
@@ -12,6 +12,7 @@ import {
   ErrorBox,
   Notice,
   PageHeader,
+  SearchField,
   Spinner,
   unitColor,
 } from "../../components/ui";
@@ -53,6 +54,8 @@ export function DocumentLink(props: {
   onSelect?: (on: boolean) => void;
   /** Lápis para mudar o nome (quem arruma; na página da cadeira). */
   renamable?: boolean;
+  /** Sem a etiqueta «A rever»/«Por arrumar» (numa lista que já só tem esses). */
+  noStatus?: boolean;
 }) {
   const { t } = useTranslation();
   const { meta, to, readOnly, can, login } = useApp();
@@ -112,7 +115,9 @@ export function DocumentLink(props: {
         </span>
         <span className="flex shrink-0 gap-1">
           {can.visibility && <PublicBadge value={doc.visibility} />}
-          {doc.needs_review && <Badge tone="warn">{t("nav.review")}</Badge>}
+          {doc.needs_review && !props.noStatus && (
+            <Badge tone="warn">{t(readOnly ? "nav.unfiled" : "nav.review")}</Badge>
+          )}
           {!readOnly && !doc.needs_review && typeToConfirm(doc) && (
             <span title={t("library.type_to_confirm_hint")}>
               <Badge tone="info">{t("library.type_to_confirm")}</Badge>
@@ -584,21 +589,11 @@ function UnitDetail(props: { unitKey: string }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="search-field flex min-w-56 flex-1 items-center gap-2 rounded-full border border-line-strong bg-sheet px-3 py-1.5 text-sm focus-within:border-pen focus-within:ring-2 focus-within:ring-pen/30 sm:max-w-sm">
-          <IconSearch size={15} className="shrink-0 text-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              showQuestions ? t("library.search_questions") : t("library.search_placeholder")
-            }
-            aria-label={
-              showQuestions ? t("library.search_questions") : t("library.search_placeholder")
-            }
-            className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
-          />
-        </label>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          label={showQuestions ? t("library.search_questions") : t("library.search_placeholder")}
+        />
         {match && !showQuestions && (
           <span className="text-sm text-muted" aria-live="polite">
             {t("library.search_count", { count: docs.length })}
@@ -939,14 +934,12 @@ export function LibraryPage() {
         </Card>
       )}
       {unfiled.length > 0 && readOnly && (
-        <Card title={t("library.unfiled_view_only")}>
-          <p className="mb-2 text-sm text-ink-soft">{t("library.unfiled_view_only_help")}</p>
-          <div className="divide-y divide-line">
-            {unfiled.map((doc) => (
-              <DocumentLink key={doc.id} doc={doc} showUnit />
-            ))}
-          </div>
-        </Card>
+        <Link
+          to={to("/por-arrumar")}
+          className="block rounded-2xl border border-line bg-sheet px-5 py-4 text-sm text-ink hover:bg-paper"
+        >
+          <strong>{t("unfiled.title")}</strong> ({unfiled.length}): {t("unfiled.library_link")}
+        </Link>
       )}
       {unfiled.length > 0 && !readOnly && (
         <Link

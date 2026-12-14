@@ -24,6 +24,7 @@ import { type Waiting, WelcomePage } from "./features/entry/WelcomePage";
 import { HelpPage } from "./features/help/HelpPage";
 import { HomePage } from "./features/home/HomePage";
 import { LibraryPage } from "./features/library/LibraryPage";
+import { UnfiledPage } from "./features/library/UnfiledPage";
 import { ReviewPage } from "./features/review/ReviewPage";
 import { SearchPage } from "./features/search/SearchPage";
 import { SettingsPage } from "./features/setup/SettingsPage";
@@ -102,6 +103,11 @@ function Shell(props: { connected: Connected; onLogout: () => void }) {
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path="/documento/:id" element={<DocumentPage />} />
             <Route path="/rever" element={only(can.organize, <ReviewPage />)} />
+            {/* Quem arruma tem «A rever»; os outros vêem o que falta arrumar à parte. */}
+            <Route
+              path="/por-arrumar"
+              element={can.organize ? <Navigate to="/rever" replace /> : <UnfiledPage />}
+            />
             <Route path="/pesquisa" element={<SearchPage />} />
             <Route path="/definicoes" element={<SettingsPage />} />
             <Route path="/admin" element={only(source.isOwner, <AdminPage />)} />
@@ -166,6 +172,8 @@ function PublicShell() {
           <Route path="biblioteca" element={<LibraryPage />} />
           <Route path="documento/:id" element={<DocumentPage />} />
           <Route path="pesquisa" element={<SearchPage />} />
+          <Route path="por-arrumar" element={<UnfiledPage />} />
+          <Route path="ajuda" element={<HelpPage />} />
           <Route path="*" element={<Navigate to="/publico" replace />} />
         </Routes>
       </Layout>

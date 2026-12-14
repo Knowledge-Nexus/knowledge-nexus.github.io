@@ -233,7 +233,9 @@ export function DocumentPage() {
               <Badge tone={removed ? "warn" : "neutral"}>
                 {t(`status.${removed ? "removed" : doc.status}`)}
               </Badge>
-              {doc.needs_review && <Badge tone="warn">{t("nav.review")}</Badge>}
+              {doc.needs_review && (
+                <Badge tone="warn">{t(readOnly ? "nav.unfiled" : "nav.review")}</Badge>
+              )}
               {isOwner && can.visibility && <PublicBadge value={doc.visibility} />}
               {doc.pages_needing_transcription > 0 && (
                 <Badge tone="info">

@@ -244,8 +244,17 @@ Dependências de sistema (Ubuntu/WSL2):
   - Marca e títulos curtos em Cinzel (`font-display`, letras romanas como no banner);
     títulos e texto dos documentos em serifa (Source Serif 4); a interface em Inter. As
     fontes são servidas pelo próprio site (`@fontsource`), por causa da CSP.
-  - Para quem chega pela primeira vez: "Primeiros passos" no Início e a página
-    "Como funciona" (`/ajuda`, textos em `guide.*`).
+  - Para quem chega pela primeira vez: "Primeiros passos" no Início (só quem configura) e a
+    página "Como funciona" (`/ajuda` e `/publico/ajuda`), diferente por perfil
+    (`lib/profile.ts`, `accessProfile`: owner, organizer, contributor, reader, viewer,
+    visitor; `lib/guide.ts`: quatro passos e as perguntas de cada um, textos em
+    `guide.subtitle.*`, `guide.step.*` e `guide.faq.*`; um teste confirma que os passos só
+    ligam a páginas que o perfil abre). O Início também muda o subtítulo e os números.
+  - **«Por arrumar»** (`features/library/UnfiledPage.tsx`, `/por-arrumar`, também na página
+    pública): para quem não tem `can.organize`, o material que ainda não está numa cadeira
+    num separador próprio (barra lateral com o número, agrupado pela cadeira sugerida, com
+    `SearchField` de `components/ui.tsx`); quem arruma vai para `/rever`. Nas listas aparece
+    «Por arrumar» em vez de «A rever» (`DocumentLink noStatus` dentro da própria página).
   - Sem sessão, a entrada do site é a página de apresentação (`features/entry/WelcomePage.tsx`):
     banner, o que o site faz e «Ver o material público» (`#/publico`). Os ícones do canto
     abrem popups (`components/Modal.tsx`, `?entrar=conta|registo|codigo|admin`): conta (entrar
@@ -492,7 +501,8 @@ Dependências de sistema (Ubuntu/WSL2):
   (`preview.blocked`), por isso nada é gravado. O nível fica em `sessionStorage`
   (`nexus.preview`, `Shell` em `App.tsx`, `DataProvider` com `key` do nível); `PreviewBanner`
   (faixa no topo: trocar de nível, sair para `/admin?sec=ver-como`); Observador com marca de
-  água. É só uma vista: os limites reais são os do Worker e do token.
+  água. A barra lateral mostra o nível e as Definições escondem o que uma conta não vê
+  (`isAccountPreview`). É só uma vista: os limites reais são os do Worker e do token.
 - **Gerir os acessos** (`lib/access.ts`, `features/setup/AccessManager.tsx`, só para o dono):
   cada código fica no registo `acessos.yaml` do repositório de dados (id, nome, SHA-256 do
   token, fim do token, prazo, `active|paused|revoked`; nunca o token) e o código em si só no

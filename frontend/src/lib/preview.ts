@@ -19,6 +19,11 @@ export function isPreviewRole(value: unknown): value is PreviewRole {
   return typeof value === "string" && (PREVIEW_ROLES as readonly string[]).includes(value);
 }
 
+/** Um nível de conta (e não um código de acesso): as Definições mostram o mesmo que a uma conta. */
+export function isAccountPreview(role: PreviewRole): boolean {
+  return role !== "code_full" && role !== "code_read";
+}
+
 /** O que essa pessoa pode fazer na interface (o mesmo que a sessão dela teria). */
 export function previewCapabilities(role: PreviewRole): Capabilities {
   if (role === "code_full") return FULL;

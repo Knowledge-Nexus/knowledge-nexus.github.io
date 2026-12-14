@@ -3,6 +3,7 @@ import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useLocation } from "react-router";
 import { useApp } from "../data/context";
+import { PreviewDataSource } from "../data/preview";
 import { guestName, setFlash } from "../data/session";
 import { GitHubDataSource } from "../data/source";
 import { PreviewBanner } from "../features/admin/PreviewBanner";
@@ -23,6 +24,7 @@ import {
   IconSearch,
   IconSettings,
   IconShield,
+  IconStack,
 } from "./icons";
 
 function NavItem(props: {
@@ -82,12 +84,22 @@ function NavItem(props: {
 /** Moldura da página pública (visitantes): só biblioteca e pesquisa. */
 function PublicLayout(props: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { to } = useApp();
+  const { to, meta, login } = useApp();
+  const unfiled = meta?.unfiled(login).length ?? 0;
   const items = (
     <>
       <NavItem to={to("")} end icon={<IconHome />} label={t("nav.home")} />
       <NavItem to={to("/biblioteca")} icon={<IconBooks />} label={t("nav.library")} />
+      {unfiled > 0 && (
+        <NavItem
+          to={to("/por-arrumar")}
+          icon={<IconStack />}
+          label={t("nav.unfiled")}
+          badge={unfiled}
+        />
+      )}
       <NavItem to={to("/pesquisa")} icon={<IconSearch />} label={t("nav.search")} />
+      <NavItem to={to("/ajuda")} icon={<IconHelp />} label={t("nav.help")} />
     </>
   );
   return (
@@ -142,6 +154,8 @@ export function Layout(props: { children: ReactNode }) {
     return doc?.needs_review && doc.owner === login && doc.kind !== "archive" && !doc.duplicate_of;
   }).length;
   const review = Math.max(0, (meta?.counts(login).review ?? 0) - justRemoved);
+  // Quem não arruma não tem «A rever»: vê o que falta arrumar à parte, só para ler.
+  const unfiled = can.organize ? 0 : (meta?.unfiled(login).length ?? 0);
   const items = (dark: boolean) => (
     <>
       <NavItem
@@ -165,8 +179,18 @@ export function Layout(props: { children: ReactNode }) {
         to="/biblioteca"
         icon={<IconBooks />}
         label={t("nav.library")}
-        hint={t("nav.library_hint")}
+        hint={t(owner ? "nav.library_hint" : "nav.library_hint_shared")}
       />
+      {unfiled > 0 && (
+        <NavItem
+          dark={dark}
+          to="/por-arrumar"
+          icon={<IconStack />}
+          label={t("nav.unfiled")}
+          hint={t("nav.unfiled_hint")}
+          badge={unfiled}
+        />
+      )}
       {can.organize && (
         <NavItem
           dark={dark}
@@ -208,7 +232,11 @@ export function Layout(props: { children: ReactNode }) {
             ) : (
               <p className="flex items-center gap-1.5 text-xs font-medium !text-gold-light">
                 <IconEye size={14} />{" "}
-                {account ? t(`accounts.roles.${account.user.access}`) : t("nav.view_only")}
+                {account
+                  ? t(`accounts.roles.${account.user.access}`)
+                  : source instanceof PreviewDataSource
+                    ? t(`preview.roles.${source.previewRole}`)
+                    : t("nav.view_only")}
               </p>
             )}
             <p
