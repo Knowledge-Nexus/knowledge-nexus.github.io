@@ -88,6 +88,12 @@ como público.
 - A consulta é construída da mesma forma em Python (`index/search.py`) e em TypeScript
   (`data/sqlite/search.ts`). O teste de contrato garante que ambos dão resultados iguais.
 - Cada resultado aponta para o documento e a página, e o PDF abre nessa página.
+- **Dentro de uma cadeira** há uma caixa «Procurar nesta cadeira…» (`?procurar=` no
+  endereço, `lib/unitSearch.ts`): filtra, sem ir ao índice, o material que se vê (título,
+  nome original, tipo, ano lectivo e nome do conjunto) e, no separador «Perguntas», o texto
+  das perguntas. Cada palavra escrita tem de começar uma palavra do texto, com a mesma
+  `normalize()` da pesquisa (sem acentos, grafias unificadas). Um conjunto aparece inteiro
+  quando algum dos ficheiros corresponde.
 
 ### Modo de programação («Programar» na página do documento)
 - O enunciado (ou o ficheiro de código) ao lado de um editor CodeMirror 6 com tema escuro
@@ -128,9 +134,35 @@ como público.
   iframe). Uma JVM não se pára por dentro, por isso «Parar» recarrega o executor.
   Limitações do CheerpJ: os erros de execução não têm número de linha e algumas mensagens
   de excepção vêm vazias.
+- **Turtle (Python):** o Pyodide não traz o módulo `turtle` (precisa do Tk), por isso o
+  executor tem o seu (`public/runner/turtle.py`, em Python puro, com a mesma API: `Turtle`,
+  `Screen`, as funções do módulo, cores, preenchimentos, `circle`, `write`, `stamp`,
+  `tracer`, modos `standard`/`logo`/`world`). O worker escreve-o em `/nexus/turtle.py` e os
+  desenhos saem em lotes de comandos JSON por um módulo JavaScript (`_nexus_canvas`); o
+  executor anima-os num `<canvas>` ao lado da consola (a velocidade de cada tartaruga conta,
+  `speed(0)` desenha logo, a vista ajusta-se ao desenho) e avisa a aplicação (mensagem
+  `graphics`) para mostrar a pré-visualização, com «Ampliar». Como o programa já terminou
+  quando o desenho aparece, os eventos (`onkey`, `onclick`, `ontimer`…) não respondem: a
+  primeira chamada escreve um aviso na consola. `textinput`/`numinput` lêem do stdin.
 - As resoluções ficam em `anotacoes/programar/<documento>/<pessoa>.json`. Antes de passar a
   outro exercício ou de sair com alterações por guardar, a interface pergunta se as queres
   guardar; até lá ficam num rascunho no browser.
+
+### Administração e «Ver como» (só o dono)
+- A página `/admin` (`features/admin/AdminPage.tsx`), em terracota (`clay`) na barra
+  lateral, junta o que só o dono faz, em separadores (`?sec=`): «Visão geral» (números,
+  processamento e atalhos), «Pessoas e acessos» (contas, convites e códigos de acesso, que
+  saíram das Definições; os Gestores continuam a gerir as contas nas Definições), «Material
+  público», «Repositório e processamento» (configuração, cache, estado e avisos) e «Ver
+  como…».
+- **«Ver como»** mostra o site com as capacidades de outro nível (os seis níveis das
+  contas e os dois tipos de código; o visitante abre a página pública). A fonte de dados
+  passa a ser uma `PreviewDataSource` (`data/preview.ts`): as mesmas leituras, com as
+  `capabilities` do nível escolhido (`lib/preview.ts`), e um cliente do GitHub cujos pedidos
+  que não são GET/HEAD recebem logo um 403 local («nada foi gravado»), por isso nada chega
+  ao repositório. O nível fica em `sessionStorage` (`nexus.preview`), uma faixa no topo
+  (`PreviewBanner`) diz como quem se está a ver, troca de nível e sai. É só uma vista da
+  interface: os limites a sério são os do Worker (`checkCommit`) e os do token.
 
 ## Classificação (heurística, explicável)
 

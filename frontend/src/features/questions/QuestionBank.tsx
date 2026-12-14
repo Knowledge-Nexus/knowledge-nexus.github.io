@@ -12,6 +12,7 @@ import type { MetaIndex } from "../../data/sqlite/queries";
 import type { DocumentRow, QuestionRow } from "../../data/types";
 import { useLabels } from "../../lib/labels";
 import { documentDate, documentTitle } from "../../lib/titles";
+import type { TextMatcher } from "../../lib/unitSearch";
 
 type Decision = "confirmed" | "rejected" | null;
 
@@ -175,7 +176,12 @@ function ExamQuestions(props: { doc: DocumentRow; questions: QuestionRow[]; excl
  * As perguntas dos enunciados desta cadeira (um por conteúdo), pela ordem do exame. `focus`: o
  * documento de onde se veio (a página do enunciado), para ir logo às perguntas dele.
  */
-export function QuestionBank(props: { docs: DocumentRow[]; focus?: string | null }) {
+export function QuestionBank(props: {
+  docs: DocumentRow[];
+  focus?: string | null;
+  /** A pesquisa da cadeira: só as perguntas (ou casos práticos) que lhe correspondem. */
+  match?: TextMatcher | null;
+}) {
   const { t } = useTranslation();
   const { meta, can } = useApp();
   const focusSha = props.focus ? meta?.document(props.focus)?.sha256 : undefined;
@@ -185,11 +191,17 @@ export function QuestionBank(props: { docs: DocumentRow[]; focus?: string | null
   }, [target]);
   if (!meta) return null;
   const shas = props.docs.map((d) => d.sha256);
-  const all = meta.questions(shas, can.verify);
+  const { match } = props;
+  const all = meta
+    .questions(shas, can.verify)
+    .filter((q) => !match || match(q.label, q.text, q.context_label, q.context_text));
   const excluded = meta.questionCounts("excluded");
   return (
     <div className="space-y-4">
       <p className="max-w-3xl text-sm text-ink-soft">{t("questions.intro")}</p>
+      {match && all.length === 0 && (
+        <p className="text-sm text-muted">{t("questions.search_empty")}</p>
+      )}
       {props.docs.map((doc) => {
         const questions = all.filter((q) => q.sha256 === doc.sha256);
         if (questions.length === 0) return null;

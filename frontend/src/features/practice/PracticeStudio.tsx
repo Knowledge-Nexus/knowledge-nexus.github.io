@@ -825,7 +825,7 @@ const STREAM_CLASS: Record<OutputChunk["stream"], string> = {
   info: "text-white/50 italic",
 };
 
-/** O resultado: a consola e, no HTML, a pré-visualização (o próprio executor). */
+/** O resultado: a consola e, no HTML e nos desenhos do turtle, o próprio executor. */
 function Output(props: {
   runner: ReturnType<typeof useRunner>;
   language: PracticeLanguage | null;
@@ -833,7 +833,8 @@ function Output(props: {
   const { t } = useTranslation();
   const { runner } = props;
   const java = props.language === "java" || runner.language === "java";
-  const html = runner.language === "html";
+  const visual = runner.language === "html" || runner.graphics;
+  const [large, setLarge] = useState(false);
   const consoleRef = useRef<HTMLPreElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: desce quando chega saída nova
   useEffect(() => {
@@ -843,7 +844,7 @@ function Output(props: {
   return (
     <section
       aria-label={t("practice.output")}
-      className="flex h-[38%] min-h-32 flex-col border-t border-white/10 bg-[#1e2127]"
+      className={`flex min-h-32 flex-col border-t border-white/10 bg-[#1e2127] ${visual && large ? "h-[72%]" : "h-[38%]"}`}
     >
       <div className="flex items-center gap-2 px-3 py-1 text-xs text-white/60">
         <span className="font-semibold tracking-wide uppercase">{t("practice.output")}</span>
@@ -866,26 +867,36 @@ function Output(props: {
             {t("practice.java_credit")}
           </a>
         )}
+        {visual && (
+          <button
+            type="button"
+            className={`${java ? "" : "ml-auto "}rounded px-2 py-0.5 hover:bg-white/10`}
+            aria-pressed={large}
+            onClick={() => setLarge((value) => !value)}
+          >
+            {large ? t("practice.output_smaller") : t("practice.output_larger")}
+          </button>
+        )}
         <button
           type="button"
-          className={`${java ? "" : "ml-auto "}rounded px-2 py-0.5 hover:bg-white/10`}
+          className={`${java || visual ? "" : "ml-auto "}rounded px-2 py-0.5 hover:bg-white/10`}
           onClick={runner.clear}
         >
           {t("practice.clear")}
         </button>
       </div>
-      <div className={`flex min-h-0 flex-1 ${html ? "flex-col sm:flex-row" : ""}`}>
+      <div className={`flex min-h-0 flex-1 ${visual ? "flex-col sm:flex-row" : ""}`}>
         <iframe
           ref={runner.frame}
           title={t("practice.preview")}
           src={RUNNER_URL}
           sandbox="allow-scripts allow-modals"
-          className={html ? "min-h-0 flex-1 bg-white" : "hidden"}
+          className={visual ? "min-h-0 flex-1 bg-white" : "hidden"}
         />
         <pre
           ref={consoleRef}
           data-testid="practice-output"
-          className={`min-h-0 overflow-auto px-3 pb-2 font-mono text-[13px] whitespace-pre-wrap ${html ? "max-h-full sm:w-2/5" : "flex-1"}`}
+          className={`min-h-0 overflow-auto px-3 pb-2 font-mono text-[13px] whitespace-pre-wrap ${visual ? "max-h-full sm:w-2/5" : "flex-1"}`}
         >
           {runner.output.length === 0 && runner.state === "idle" ? (
             <span className="text-white/40">{t("practice.output_empty")}</span>

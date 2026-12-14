@@ -47,7 +47,7 @@ packages = ["backend/nexus"]
 "config" = "nexus/_config"
 
 [tool.pytest.ini_options]
-testpaths = ["tests/backend", "tests/contrato"]
+testpaths = ["tests/backend", "tests/contrato", "tests/runner"]
 markers = [
     "ocr: precisa do Tesseract com o pacote por",
     "libreoffice: precisa do LibreOffice (soffice)",

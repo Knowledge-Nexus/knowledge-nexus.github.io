@@ -2,7 +2,8 @@
 // origem opaca, por isso o código que se corre não chega ao token, ao localStorage nem à cache
 // da aplicação. Recebe o que o programa escreve e pára-o quando se pede (ou quando a saída
 // passa do limite, para um ciclo sem fim não prender a página). O C, o C++ e o Java chegam já
-// preparados (`lib/compiled.ts`) e com as mensagens do executor traduzidas.
+// preparados (`lib/compiled.ts`) e com as mensagens do executor traduzidas. Quando o Python
+// desenha com o turtle, o executor avisa ("graphics") e o resultado mostra-o ao lado da consola.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import i18n from "../../i18n";
@@ -49,6 +50,7 @@ function runnerTexts(): Record<string, string> {
     "crash_other",
     "java_no_main",
     "java_unavailable",
+    "turtle_events",
   ];
   const texts: Record<string, string> = {};
   for (const key of keys)
@@ -74,6 +76,8 @@ export function useRunner() {
   const [output, setOutput] = useState<OutputChunk[]>([]);
   const [result, setResult] = useState<{ ok: boolean; ms: number } | null>(null);
   const [language, setLanguage] = useState<PracticeLanguage | null>(null);
+  // O programa desenhou (turtle): o resultado mostra o executor, onde está o desenho.
+  const [graphics, setGraphics] = useState(false);
 
   const post = useCallback((message: Record<string, unknown>) => {
     const target = frame.current?.contentWindow;
@@ -123,7 +127,9 @@ export function useRunner() {
           append({ stream: data.stream, text: data.text });
         return;
       }
-      if (data.type === "status" && data.state) {
+      if (data.type === "graphics") {
+        setGraphics(true);
+      } else if (data.type === "status" && data.state) {
         setState(data.state);
         setProgress(typeof data.progress === "number" ? data.progress : null);
       } else if (data.type === "out" && data.stream && typeof data.text === "string") {
@@ -159,6 +165,7 @@ export function useRunner() {
       setOutput([]);
       setResult(null);
       setLanguage(lang);
+      setGraphics(false);
       setState("running");
       setProgress(null);
       const texts = runnerTexts();
@@ -193,5 +200,5 @@ export function useRunner() {
     setResult(null);
   }, []);
 
-  return { frame, run, stop, clear, state, progress, output, result, language };
+  return { frame, run, stop, clear, state, progress, output, result, language, graphics };
 }

@@ -6,6 +6,7 @@ import { Layout } from "./components/Layout";
 import { buttonClass, Empty, ErrorBox, Spinner } from "./components/ui";
 import { AccountsApi } from "./data/accounts";
 import { DataProvider, useApp } from "./data/context";
+import { PreviewDataSource } from "./data/preview";
 import { fetchPublicManifest, PublicDataSource } from "./data/public";
 import {
   clearSession,
@@ -15,6 +16,8 @@ import {
   saveSession,
   setFlash,
 } from "./data/session";
+import { AdminPage } from "./features/admin/AdminPage";
+import { PreviewContext, type PreviewState } from "./features/admin/previewContext";
 import { DocumentPage } from "./features/document/DocumentPage";
 import { AccountWaiting, type Connected, connect } from "./features/entry/connect";
 import { type Waiting, WelcomePage } from "./features/entry/WelcomePage";
@@ -26,6 +29,7 @@ import { SearchPage } from "./features/search/SearchPage";
 import { SettingsPage } from "./features/setup/SettingsPage";
 import { SetupPage } from "./features/setup/SetupPage";
 import { UploadPage } from "./features/upload/UploadPage";
+import { loadPreview, type PreviewRole, savePreview } from "./lib/preview";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
@@ -40,32 +44,73 @@ function Home() {
 }
 
 function Shell(props: { connected: Connected; onLogout: () => void }) {
+  const { t } = useTranslation();
+  const owner = props.connected.source;
+  // «Ver como» (Administração): o dono vê o site com as capacidades de outro nível, por uma
+  // fonte de dados que não grava nada (`data/preview.ts`).
+  const [role, setRole] = useState<PreviewRole | null>(() =>
+    owner.isOwner ? loadPreview() : null,
+  );
+  const source = useMemo(
+    () => (role && owner.isOwner ? new PreviewDataSource(owner, role) : owner),
+    [owner, role],
+  );
+  const preview = useMemo<PreviewState | null>(
+    () =>
+      owner.isOwner
+        ? {
+            role,
+            start: (next) => {
+              savePreview(next);
+              setRole(next);
+            },
+            stop: () => {
+              savePreview(null);
+              setRole(null);
+            },
+          }
+        : null,
+    [owner, role],
+  );
   // Só existem as páginas que esta pessoa pode usar (o nível da conta ou o código de acesso).
-  const { source } = props.connected;
   const can = source.capabilities;
   const only = (allowed: boolean, element: ReactNode) =>
     allowed ? element : <Navigate to="/biblioteca" replace />;
   const account = source.account?.user;
   // Quem só vê (sem descarregar) leva o nome por cima das páginas.
-  const watermark = account && !can.download ? `${account.name} · ${account.email}` : null;
+  const watermark =
+    account && !can.download
+      ? `${account.name} · ${account.email}`
+      : role && !can.download
+        ? t("preview.watermark", { role: t(`preview.roles.${role}`) })
+        : null;
   return (
-    <DataProvider source={source} onLogout={props.onLogout} can={can} watermark={watermark}>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/inicio" element={<HomePage />} />
-          <Route path="/configuracao" element={only(can.configure, <SetupPage />)} />
-          <Route path="/depositar" element={only(can.upload, <UploadPage />)} />
-          <Route path="/biblioteca" element={<LibraryPage />} />
-          <Route path="/documento/:id" element={<DocumentPage />} />
-          <Route path="/rever" element={only(can.organize, <ReviewPage />)} />
-          <Route path="/pesquisa" element={<SearchPage />} />
-          <Route path="/definicoes" element={<SettingsPage />} />
-          <Route path="/ajuda" element={<HelpPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Layout>
-    </DataProvider>
+    <PreviewContext.Provider value={preview}>
+      <DataProvider
+        key={role ?? "sessao"}
+        source={source}
+        onLogout={props.onLogout}
+        can={can}
+        watermark={watermark}
+      >
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/inicio" element={<HomePage />} />
+            <Route path="/configuracao" element={only(can.configure, <SetupPage />)} />
+            <Route path="/depositar" element={only(can.upload, <UploadPage />)} />
+            <Route path="/biblioteca" element={<LibraryPage />} />
+            <Route path="/documento/:id" element={<DocumentPage />} />
+            <Route path="/rever" element={only(can.organize, <ReviewPage />)} />
+            <Route path="/pesquisa" element={<SearchPage />} />
+            <Route path="/definicoes" element={<SettingsPage />} />
+            <Route path="/admin" element={only(source.isOwner, <AdminPage />)} />
+            <Route path="/ajuda" element={<HelpPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </DataProvider>
+    </PreviewContext.Provider>
   );
 }
 

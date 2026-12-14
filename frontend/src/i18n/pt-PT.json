@@ -18,7 +18,9 @@
     "review_hint": "Confirmar as dúvidas",
     "search_hint": "Encontrar em todo o texto",
     "view_only": "Só ver e descarregar",
-    "view_only_hint": "Este acesso não muda nada no material."
+    "view_only_hint": "Este acesso não muda nada no material.",
+    "admin": "Administração",
+    "admin_hint": "Acessos e «Ver como»"
   },
   "common": {
     "loading": "A carregar…",
@@ -227,6 +229,11 @@
     "type_to_confirm": "tipo por confirmar",
     "type_to_confirm_hint": "Está na cadeira certa, mas o tipo foi a melhor hipótese. Se estiver errado, arrasta-o para o cartão do tipo certo.",
     "only_to_confirm": "Só os com tipo por confirmar ({{count}})",
+    "search_placeholder": "Procurar nesta cadeira…",
+    "search_questions": "Procurar nas perguntas…",
+    "search_count_one": "{{count}} documento",
+    "search_count_other": "{{count}} documentos",
+    "search_empty": "Nada nesta cadeira corresponde a «{{query}}».",
     "confirm_types": "Confirmar o tipo ({{count}})",
     "types_confirmed_one": "Tipo confirmado em {{count}} documento.",
     "types_confirmed_other": "Tipo confirmado em {{count}} documentos.",
@@ -810,6 +817,8 @@
     "output": "Resultado",
     "output_empty": "Carrega em «Executar» (Ctrl+Enter) para ver o resultado.",
     "output_limit": "A saída passou do limite: o programa foi parado.",
+    "output_larger": "Ampliar",
+    "output_smaller": "Reduzir",
     "preview": "Pré-visualização",
     "finished": "Terminou ({{ms}} ms)",
     "failed": "Terminou com erro",
@@ -842,7 +851,8 @@
       "crash_other": "O programa terminou com um erro: {{message}}",
       "cpp_exception": "Excepção lançada ({{type}}). Aqui o C++ não consegue apanhar excepções (catch), por isso o programa terminou.",
       "java_no_main": "Não encontrei o main na classe {{name}}: public static void main(String[] args).",
-      "java_unavailable": "Não foi possível carregar o Java (CheerpJ). Confirma a ligação à internet e tenta de novo."
+      "java_unavailable": "Não foi possível carregar o Java (CheerpJ). Confirma a ligação à internet e tenta de novo.",
+      "turtle_events": "Aviso: aqui o turtle não responde a teclas, cliques nem temporizadores (onkey, onclick, ontimer…), porque o programa já acabou quando o desenho aparece."
     }
   },
   "reader": {
@@ -1065,6 +1075,7 @@
     "rank_of_you": "O teu nível: {{role}}"
   },
   "questions": {
+    "search_empty": "Nenhuma pergunta corresponde à pesquisa.",
     "tab_material": "Material",
     "tab_questions_one": "Perguntas ({{count}})",
     "tab_questions_other": "Perguntas ({{count}})",
@@ -1119,5 +1130,79 @@
     "retry": "Tentar de novo",
     "retry_all": "Tentar todos de novo",
     "retry_sent": "Pedido enviado: volta ao depósito no próximo processamento."
+  },
+  "admin": {
+    "title": "Administração",
+    "subtitle": "O que só tu podes fazer: quem tem acesso e a que nível, o material público, o repositório e o processamento. Em «Ver como» vês o site como o vê cada pessoa.",
+    "sections": "Secções da administração",
+    "section": {
+      "geral": "Visão geral",
+      "pessoas": "Pessoas e acessos",
+      "partilha": "Material público",
+      "repositorio": "Repositório e processamento",
+      "ver-como": "Ver como…"
+    },
+    "section_hint": {
+      "geral": "Números e atalhos",
+      "pessoas": "Contas, convites e códigos de acesso",
+      "partilha": "O que está na página pública",
+      "repositorio": "Configuração, processamento e avisos",
+      "ver-como": "O site como o vê cada nível"
+    },
+    "stats": {
+      "documents": "documentos",
+      "units": "cadeiras",
+      "review": "por rever",
+      "public": "públicos"
+    },
+    "processing": "Processamento",
+    "processing_hint": "O processamento arruma o que chega ao depósito e reconstrói os índices: no GitHub Actions ou no teu computador (nexus servir).",
+    "index_built": "Índices actualizados em {{when}}.",
+    "notifications": "Avisos do processamento",
+    "shortcuts": "Atalhos",
+    "setup": "Assistente de configuração",
+    "setup_hint": "Instituições, cursos, cadeiras e as tuas inscrições: o assistente do início, para rever ou acrescentar.",
+    "public_page": "Abrir a página pública",
+    "public_page_hint": "Abre num separador novo, como a vê quem não tem sessão.",
+    "public_docs_one": "{{count}} documento público",
+    "public_docs_other": "{{count}} documentos públicos",
+    "people_intro": "Há duas formas de dar acesso ao teu material: contas (cada pessoa entra com email e palavra-passe, e tu escolhes o nível) e códigos de acesso (levam um token teu do GitHub, com prazo). Os dois mudam ou terminam quando quiseres.",
+    "view_as_intro": "Escolhe um nível e o site passa a mostrar-se como essa pessoa o vê: os menus, as páginas e os botões que ela tem. É só para veres: nada do que fizeres na pré-visualização é gravado. Para voltar, usa «Sair da pré-visualização» na faixa do topo.",
+    "view_as_button": "Ver como {{role}}",
+    "kind_account": "Conta",
+    "kind_code": "Código de acesso",
+    "kind_public": "Sem sessão",
+    "moved": "As contas, os códigos de acesso e a partilha estão agora na Administração, com «Ver como» para veres o site como cada pessoa.",
+    "open": "Abrir a Administração"
+  },
+  "preview": {
+    "banner": "Pré-visualização: a ver como {{role}}",
+    "banner_hint": "Nada do que fizeres aqui é gravado.",
+    "switch": "Ver como",
+    "exit": "Sair da pré-visualização",
+    "blocked": "Pré-visualização: nada foi gravado. Sai da pré-visualização para fazer alterações.",
+    "watermark": "Pré-visualização · {{role}}",
+    "roles": {
+      "viewer": "Observador",
+      "reader": "Leitor",
+      "contributor": "Colaborador",
+      "organizer": "Organizador",
+      "editor": "Editor",
+      "manager": "Gestor",
+      "code_full": "Código: acesso total",
+      "code_read": "Código: só ver e descarregar"
+    },
+    "help": {
+      "code_full": "Quem entra com um código de acesso total: faz quase tudo o que tu fazes (depositar, arrumar, escolher o que é público, a configuração), mas não vê as contas nem os outros códigos.",
+      "code_read": "Quem entra com um código «só ver e descarregar»: vê e descarrega tudo, não muda nada, e as marcas de leitura ficam só no browser dele.",
+      "viewer": "Vê e lê tudo no site, também o que é privado, e faz as suas marcas de leitura. Não descarrega: os botões de descarga não aparecem e as páginas levam o nome da pessoa por cima.",
+      "reader": "Tudo o que o Observador faz e também descarrega os ficheiros, um a um ou em zip.",
+      "contributor": "Tudo o que o Leitor faz e também deposita material novo. Não muda a organização.",
+      "organizer": "Tudo o que o Colaborador faz e também arruma: «A rever», classificação, nomes, cadeiras, cursos, conjuntos e remover ficheiros. Não escolhe o que é público.",
+      "editor": "Tudo o que tu fazes na interface, incluindo escolher o que é público. Não vê as contas nem os códigos de acesso, e não muda a configuração do repositório.",
+      "manager": "Tudo o que o Editor faz e ainda gere as contas: dá acesso a quem pede, muda níveis (até Editor), prazos, suspende, convida e repõe palavras-passe. Não vê os códigos de acesso (levam os teus tokens do GitHub), não muda a configuração do repositório e não mexe nas contas de outros Gestores: dar o nível Gestor é só teu."
+    },
+    "visitor": "Visitante",
+    "visitor_help": "Quem abre o site sem entrar: vê só o material que marcaste como público."
   }
 }

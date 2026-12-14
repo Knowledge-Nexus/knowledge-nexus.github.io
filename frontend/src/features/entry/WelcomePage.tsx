@@ -19,7 +19,7 @@ import { Modal } from "../../components/Modal";
 import { Button, ErrorBox, Spinner } from "../../components/ui";
 import { ACCOUNTS_URL, AccountsApi, type AccountUser, type SignedIn } from "../../data/accounts";
 import type { FetchLike } from "../../data/github/client";
-import { type StoredSession, takeFlash } from "../../data/session";
+import { clearFlash, peekFlash, type StoredSession } from "../../data/session";
 import { formatWhen } from "../../lib/labels";
 import { AccountWaiting, type Connected, connect } from "./connect";
 import {
@@ -91,7 +91,10 @@ export function WelcomePage(props: {
     staleTime: 5 * 60 * 1000,
   });
   const accounts = config.data ?? null;
-  const [flash] = useState(() => takeFlash());
+  const [flash] = useState(() => peekFlash());
+  useEffect(() => {
+    if (flash) clearFlash();
+  }, [flash]);
   const fromUrl = params.get("entrar");
   const [dialog, setDialog] = useState<Dialog | null>(() => {
     if (fromUrl === "erro") return "conta";

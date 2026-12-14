@@ -179,7 +179,7 @@ Para alguém entrar sem conta própria no GitHub. Há dois tipos de código:
   gerado se o token não conseguir escrever. As marcas de leitura dessa pessoa ficam só no
   browser dela; «Depositar», «A rever» e o resto que muda o material não aparecem.
 
-1. **Definições → Dar acesso temporário a outra pessoa:** escolhe o tipo de acesso e escreve
+1. **Administração → Pessoas e acessos → Dar acesso temporário a outra pessoa:** escolhe o tipo de acesso e escreve
    o nome e o prazo.
 2. **Criar o token no GitHub:** a página abre já preenchida (nome, prazo e permissões). Em
    *Repository access* escolhe *Only select repositories* e o repositório de dados; depois
@@ -196,7 +196,7 @@ Para alguém entrar sem conta própria no GitHub. Há dois tipos de código:
   dados (com a conta dela): as alterações ficam com o nome dela e retiras o acesso quando
   quiseres.
 
-**Gerir os códigos** (Definições → «Acessos que deste», só para ti): para cada código vês o
+**Gerir os códigos** (Administração → Pessoas e acessos → «Acessos que deste», só para ti): para cada código vês o
 estado, o prazo e o fim do token, e podes:
 
 - **ver o código** outra vez (no browser onde o criaste);
@@ -279,8 +279,8 @@ tu continuas a entrar como **Administrador** (repositório + token).
   de dados do Cloudflare (D1) e é ele que fala com o GitHub, com uma GitHub App instalada só
   no repositório de dados. O browser de quem entra só recebe uma sessão; a credencial do
   GitHub nunca sai do Worker. As palavras-passe e as sessões ficam só como resumos.
-- **Níveis de acesso** (escolhes o de cada pessoa em Definições → Contas, e mudas quando
-  quiseres; cada um pode tudo o que o anterior pode):
+- **Níveis de acesso** (escolhes o de cada pessoa em Administração → Pessoas e acessos →
+  Contas, e mudas quando quiseres; cada um pode tudo o que o anterior pode):
   - **À espera:** criou conta e ainda não tem acesso (só o material público).
   - **Observador:** vê e lê tudo, também o privado, sem descarregar (sem botões de descarga
     e com o nome da pessoa por cima das páginas). Para mostrar um ficheiro o browser tem de
@@ -298,6 +298,9 @@ tu continuas a entrar como **Administrador** (repositório + token).
   nem nos originais. Não é só a interface a esconder botões: o Worker verifica cada commit
   antes de o aceitar, e cada um leva `Feito por: <nome> (conta <email>)`. Mudar o nível,
   suspender ou pôr um prazo vale logo. Só tu e os Gestores vêem a lista das contas.
+- **Ver como cada nível vê:** Administração → «Ver como…» mostra o site com os menus, as
+  páginas e os botões de um nível (ou de um código de acesso). É só para veres: nada do que
+  fizeres aí é gravado, e «Sair da pré-visualização», na faixa do topo, volta ao normal.
 - **Marcas de leitura** de quem entra com conta: na D1, por pessoa (não no repositório).
 
 **Ligar (uma vez, no Ubuntu/WSL, na pasta do repositório da aplicação):**
@@ -320,8 +323,9 @@ tu continuas a entrar como **Administrador** (repositório + token).
    - `npx wrangler secret put GITHUB_APP_PRIVATE_KEY < /mnt/c/Users/<o teu utilizador>/Downloads/<nome>.pem`
      (o ficheiro que descarregaste; depois podes apagá-lo).
 4. **Publicar:** `npx wrangler deploy`. Na página de entrada aparecem «Entrar» e «Criar conta»;
-   nas Definições aparecem «Contas» (pedidos de acesso, papéis, prazos, suspender, repor a
-   palavra-passe) e «Convites».
+   na Administração («Pessoas e acessos») aparecem «Contas» (pedidos de acesso, papéis,
+   prazos, suspender, repor a palavra-passe) e «Convites» (os Gestores vêem-nos nas
+   Definições).
 
 **Opcional:**
 - **Entrar com Google:** na [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
@@ -337,9 +341,9 @@ tu continuas a entrar como **Administrador** (repositório + token).
   `npx wrangler secret put GITHUB_TOKEN`. Funciona igual, mas os commits ficam em teu nome.
 
 **Códigos de acesso em qualquer browser:** com as contas ligadas, os códigos KN1-… que
-deste ficam guardados no Worker, cifrados, e vês-los nas Definições em qualquer browser onde
-entres como administrador. Um código feito antes só está no browser onde o criaste: abre lá
-as Definições uma vez e ele fica guardado. Se já não estiver em lado nenhum, usa «Renovar com
+deste ficam guardados no Worker, cifrados, e vês-los na Administração em qualquer browser
+onde entres como administrador. Um código feito antes só está no browser onde o criaste: abre
+lá a Administração («Pessoas e acessos») uma vez e ele fica guardado. Se já não estiver em lado nenhum, usa «Renovar com
 um token novo».
 
 **Esqueceram-se da palavra-passe?** Não há envio de emails: em «Contas», «Repor palavra-passe»

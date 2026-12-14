@@ -5,6 +5,7 @@ import { NavLink, useLocation } from "react-router";
 import { useApp } from "../data/context";
 import { guestName, setFlash } from "../data/session";
 import { GitHubDataSource } from "../data/source";
+import { PreviewBanner } from "../features/admin/PreviewBanner";
 import { Notifications } from "../features/status/Notifications";
 import { PipelineStatus } from "../features/status/PipelineStatus";
 import { formatWhen } from "../lib/labels";
@@ -21,6 +22,7 @@ import {
   IconInbox,
   IconSearch,
   IconSettings,
+  IconShield,
 } from "./icons";
 
 function NavItem(props: {
@@ -31,6 +33,8 @@ function NavItem(props: {
   badge?: number;
   end?: boolean;
   dark?: boolean;
+  /** A Administração (só o dono): outra cor, para não se confundir com o resto. */
+  admin?: boolean;
 }) {
   const dark = props.dark ?? true;
   return (
@@ -40,13 +44,17 @@ function NavItem(props: {
       title={props.hint}
       className={({ isActive }) =>
         `group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
-          dark
+          props.admin
             ? isActive
-              ? "bg-white/10 text-gold-light shadow-[inset_3px_0_0_var(--color-gold)]"
-              : "text-white/75 hover:bg-white/5 hover:text-white"
-            : isActive
-              ? "bg-sheet text-pen shadow-sm ring-1 ring-line"
-              : "text-ink-soft hover:bg-sheet/70 hover:text-ink"
+              ? "border border-clay bg-clay text-white shadow-sm"
+              : "border border-clay/60 bg-clay/15 text-clay-light hover:bg-clay/30 hover:text-white"
+            : dark
+              ? isActive
+                ? "bg-white/10 text-gold-light shadow-[inset_3px_0_0_var(--color-gold)]"
+                : "text-white/75 hover:bg-white/5 hover:text-white"
+              : isActive
+                ? "bg-sheet text-pen shadow-sm ring-1 ring-line"
+                : "text-ink-soft hover:bg-sheet/70 hover:text-ink"
         }`
       }
     >
@@ -125,6 +133,8 @@ export function Layout(props: { children: ReactNode }) {
   const { meta, login, source, can, visitor } = useApp();
   const removals = useRemovals();
   const account = source instanceof GitHubDataSource ? source.account : undefined;
+  // Na pré-visualização a fonte não é a do dono: a Administração desaparece, como para os outros.
+  const owner = source instanceof GitHubDataSource && source.isOwner;
   if (visitor) return <PublicLayout>{props.children}</PublicLayout>;
   // Os que acabaste de remover já não contam, mesmo antes de o índice ser actualizado.
   const justRemoved = [...removals.hidden].filter((id) => {
@@ -186,6 +196,15 @@ export function Layout(props: { children: ReactNode }) {
           {items(true)}
         </nav>
         <div className="mt-auto flex flex-col gap-3">
+          {owner && (
+            <NavItem
+              admin
+              to="/admin"
+              icon={<IconShield />}
+              label={t("nav.admin")}
+              hint={t("nav.admin_hint")}
+            />
+          )}
           <NavItem to="/ajuda" icon={<IconHelp />} label={t("nav.help")} />
           <NavItem to="/definicoes" icon={<IconSettings />} label={t("nav.settings")} />
           <div className="rounded-xl border border-gold/30 bg-white/5 px-3 py-2.5 text-white/80 [&_p]:text-white/80">
@@ -221,11 +240,13 @@ export function Layout(props: { children: ReactNode }) {
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2" aria-label="principal (móvel)">
           {items(true)}
+          {owner && <NavItem admin to="/admin" icon={<IconShield />} label={t("nav.admin")} />}
           <NavItem to="/ajuda" icon={<IconHelp />} label={t("nav.help")} />
           <NavItem to="/definicoes" icon={<IconSettings />} label={t("nav.settings")} />
         </nav>
       </header>
       <Main>
+        <PreviewBanner />
         <GuestBanner />
         <AccountWatcher />
         {props.children}

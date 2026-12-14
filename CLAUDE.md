@@ -107,8 +107,8 @@ convenções ou comandos.
   GitHub é uma GitHub App (`worker/src/github.js`, JWT RS256, chave PKCS#1) ou `GITHUB_TOKEN`.
   O dono gere tudo com o token dele (`/contas/admin/*`: o login tem de ser o `owner` do
   `nexus.yaml` e o token não pode estar no `acessos.yaml`); os Gestores, as contas (acima). Interface: `data/accounts.ts`,
-  `features/entry/` (página de entrada com popups, `connect.ts`), `AccountsManager` nas
-  Definições. Os códigos `KN1-…` continuam iguais. Testes: `node --test worker/test/*.test.mjs`
+  `features/entry/` (página de entrada com popups, `connect.ts`), `AccountsManager` na
+  Administração (o dono) ou nas Definições (os Gestores). Os códigos `KN1-…` continuam iguais. Testes: `node --test worker/test/*.test.mjs`
   (D1 em `node:sqlite`) e o E2E corre o Worker verdadeiro (`routeWorker`).
 - **Estado do processamento (canto inferior esquerdo, `features/status/PipelineStatus.tsx`):**
   além dos runs do Actions, a interface compara de 20 em 20 s (e ao voltar ao separador) o
@@ -282,7 +282,10 @@ Dependências de sistema (Ubuntu/WSL2):
     largados) e os cartões de tipo numa só coluna, com os documentos em grelha. Cada cartão
     separa os anos lectivos (o mais recente primeiro) quando a cadeira tem mais de um, e
     ordena pela ordem natural: provas pela data e pelo número, o resto pelo título ("FT 2"
-    antes de "FT 10"; `lib/docOrder.ts`).
+    antes de "FT 10"; `lib/docOrder.ts`). A barra de filtros começa por «Procurar nesta
+    cadeira…» (`?procurar=`, `lib/unitSearch.ts`: cada palavra tem de começar uma palavra do
+    título, nome original, tipo, ano ou conjunto, com `normalize()`; um conjunto fica inteiro;
+    no separador «Perguntas» filtra o texto das perguntas, `QuestionBank match`).
   - Página do documento (`features/document/DocumentPage.tsx`): o título é o nome dado pelo
     dono (`classification.title`) ou o de `documentTitle`, com «Ler» («Continuar a ler · p. N»,
     `lib/reader.ts`), o original (ou o texto) à esquerda e a classificação à direita.
@@ -324,7 +327,13 @@ Dependências de sistema (Ubuntu/WSL2):
     import (as linhas não mudam) e `cleanJavaDiagnostics` tira-a dos erros. Numa origem opaca
     o CheerpJ precisa de um IndexedDB em memória (`fake-indexeddb`) e de um `postMessage` com
     `"*"` para o iframe dele (`patchCheerpFrame`); «Parar» no Java recarrega o executor
-    (`restarting`). O Pyodide, o sql.js, o Clang, o shim e o `fake-indexeddb` são copiados para
+    (`restarting`). Turtle do Python: o Pyodide não o tem, por isso há um `turtle.py` próprio
+    em Python puro (`public/runner/turtle.py`, testes em `tests/runner/`, correm no `pytest`)
+    que o worker escreve em `/nexus/` e que envia lotes de comandos JSON por
+    `_nexus_canvas.send`; o executor anima-os num `<canvas>` na pré-visualização (mensagem
+    `graphics` para a aplicação, «Ampliar»). Os eventos (`onkey`, `ontimer`…) não respondem
+    (o programa já acabou): a primeira chamada escreve o aviso `practice.runner.turtle_events`.
+    O Pyodide, o sql.js, o Clang, o shim e o `fake-indexeddb` são copiados para
     `runner/` no build pelo plugin `nexus-runtime-files` (`vite.config.ts`, o `.tar` do Clang
     em `.tar.gz`, `GZIPPED_FILES`; no dev, um middleware serve-os com CORS). Gravação: `anotacoes/programar/<doc>/<quem>.json` (o login
     do dono, `convidado-<nome>` ou `conta-<id>`), um commit «resoluções: <doc>»; contas
@@ -450,8 +459,8 @@ Dependências de sistema (Ubuntu/WSL2):
   `Pipeline._remove_unit`). Juntar passa os documentos, os cursos e os nomes (como nomes
   alternativos) para a outra; sem destino, os documentos voltam a ser classificados. Mudar o
   slug é criar a nova e remover a antiga com `merge_into`.
-- **Acesso temporário** (`lib/invite.ts`, `features/setup/InviteCard.tsx`): nas Definições, o
-  dono abre a página do GitHub já preenchida (`tokenPageUrl`: prazo, `contents=write`,
+- **Acesso temporário** (`lib/invite.ts`, `features/setup/InviteCard.tsx`): na Administração
+  («Pessoas e acessos»), o dono abre a página do GitHub já preenchida (`tokenPageUrl`: prazo, `contents=write`,
   `actions=read`; o repositório escolhe-se à mão) e cola o token; a interface gera um código
   `KN1-…` (base64url de repo + token + nome + prazo, NÃO cifrado: é tão secreto como o token).
   Quem o recebe entra em «Tenho um código» (popup na entrada); a sessão fica com `guest`, aparece
@@ -470,12 +479,26 @@ Dependências de sistema (Ubuntu/WSL2):
   num código existente tira o prazo (`until: null`). `accessTerm`: `dated`, `permanent`
   (sem prazo e token sem fim) ou `until_token` (sem prazo mas o token acaba: o GitHub não o
   deixa prolongar, por isso abre «Renovar com um token novo», já sem prazo).
+- **Administração** (`/admin`, `features/admin/AdminPage.tsx`, só o dono: `source.isOwner`):
+  na barra lateral em terracota (`NavItem admin`, `clay`, `--color-clay-light`), separadores
+  `?sec=` `geral` (números, processamento, atalhos), `pessoas` (`AccountsManager`,
+  `InviteCard`, `AccessManager`, que saíram das Definições do dono; as Definições mostram
+  um cartão que leva lá), `partilha` (o que é público, por cadeira), `repositorio`
+  (configuração, cache, estado e `NotificationList`) e `ver-como`.
+  **«Ver como»** (pré-visualização): `PreviewDataSource` (`data/preview.ts`, subclasse de
+  `GitHubDataSource`) com as `capabilities` do nível (`lib/preview.ts`: os seis níveis das
+  contas e `code_full`/`code_read`), `isOwner` falso (a Administração desaparece) e um
+  `GitHubClient` com `readOnlyFetch`: tudo o que não é GET/HEAD recebe um 403 local
+  (`preview.blocked`), por isso nada é gravado. O nível fica em `sessionStorage`
+  (`nexus.preview`, `Shell` em `App.tsx`, `DataProvider` com `key` do nível); `PreviewBanner`
+  (faixa no topo: trocar de nível, sair para `/admin?sec=ver-como`); Observador com marca de
+  água. É só uma vista: os limites reais são os do Worker e do token.
 - **Gerir os acessos** (`lib/access.ts`, `features/setup/AccessManager.tsx`, só para o dono):
   cada código fica no registo `acessos.yaml` do repositório de dados (id, nome, SHA-256 do
   token, fim do token, prazo, `active|paused|revoked`; nunca o token) e o código em si só no
   localStorage do dono e, com as contas ligadas, também no Worker (`worker/src/codes.js`,
   tabela `access_codes` cifrada com AES-GCM, só pelas rotas do dono; `lib/codeVault.ts`: ao
-  abrir as Definições, o que só está neste browser sobe), por isso vêem-se em qualquer browser
+  abrir «Pessoas e acessos», o que só está neste browser sobe), por isso vêem-se em qualquer browser
   onde o dono entre. Nunca no repositório (quem só lê veria tokens que escrevem). Ver o código, mudar o nome (lápis: o registo e o código guardado,
   mesmo token; quem entra vê o nome novo em `GuestInfo.label`, que vai na faixa e nos
   commits, `guestName`; o `name` do código continua a dar a pasta das marcas), +1/+7 dias,

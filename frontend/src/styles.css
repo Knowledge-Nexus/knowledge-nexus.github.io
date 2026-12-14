@@ -31,6 +31,7 @@
   --color-sage-soft: #e2ede1;
   --color-clay: #b35d3d;
   --color-clay-soft: #f6e3d9;
+  --color-clay-light: #eeb096;
   /* Formatos de ficheiro (etiquetas dos ícones). */
   --color-file-pdf: #b3413a;
   --color-file-doc: #2b5797;
@@ -193,6 +194,10 @@ body {
   outline: 2px solid var(--color-pen);
   outline-offset: 2px;
   border-radius: 0.4rem;
+}
+/* Caixas de pesquisa em pílula: o foco vê-se na própria pílula, não num rectângulo lá dentro. */
+.search-field input:focus-visible {
+  outline: none;
 }
 
 /* Modo de leitura: a folha de papel, a dobra do livro aberto e o virar da página. */

@@ -133,6 +133,11 @@ async function login(page: Page, fake: FakeGitHub, options: { refused?: boolean 
   });
 }
 
+async function openAdmin(page: Page, section = "Pessoas e acessos") {
+  await page.getByRole("link", { name: "Administração" }).first().click();
+  await page.getByRole("tab", { name: new RegExp(`^${section}`) }).click();
+}
+
 test("recusa um repositório de dados público", async ({ page }) => {
   const fake = await withFakeGitHub(page, { private: false });
   await login(page, fake, { refused: true });
@@ -458,6 +463,38 @@ test("banco de perguntas: tal e qual do enunciado, ver no original e verificar",
     .click();
   await page.getByRole("tab", { name: /Perguntas por verificar/ }).click();
   await expect(page.getByText("3 por verificar")).toBeVisible();
+});
+
+test("procurar dentro de uma cadeira: material e perguntas", async ({ page }) => {
+  const fake = await withFakeGitHub(page);
+  await login(page, fake);
+  await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
+  await page
+    .getByRole("link", { name: /Análise Matemática I/ })
+    .first()
+    .click();
+  const recurso = page.getByTitle("2023-2024_exame-recurso-2024-02-05-enunciado.pdf");
+  await expect(recurso).toBeVisible();
+  const search = page.getByRole("searchbox", { name: "Procurar nesta cadeira…" });
+  const before = await page.locator('a[href*="#/documento/"]').count();
+  // Sem acentos nem maiúsculas: "RECURSO" encontra o exame de recurso e só ele (e os do conjunto).
+  await search.fill("RECURSO");
+  await expect(page).toHaveURL(/procurar=RECURSO/);
+  await expect(recurso).toBeVisible();
+  await expect(page.getByText(/^\d+ documentos?$/)).toBeVisible();
+  expect(await page.locator('a[href*="#/documento/"]').count()).toBeLessThan(before);
+  await search.fill("xyzzy");
+  await expect(page.getByText("Nada nesta cadeira corresponde a «xyzzy».")).toBeVisible();
+  await search.fill("");
+  await expect(recurso).toBeVisible();
+
+  // Nas perguntas, a mesma caixa procura no texto delas.
+  await page.getByRole("tab", { name: "Perguntas (3)" }).click();
+  await page.getByRole("searchbox", { name: "Procurar nas perguntas…" }).fill("bolzano");
+  await expect(page.getByRole("listitem", { name: "Pergunta 1" })).toBeVisible();
+  await expect(page.getByRole("listitem", { name: "Pergunta 2" })).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Procurar nas perguntas…" }).fill("xyzzy");
+  await expect(page.getByText("Nenhuma pergunta corresponde à pesquisa.")).toBeVisible();
 });
 
 test("criar de uma vez as cadeiras propostas", async ({ page }) => {
@@ -1147,7 +1184,7 @@ test("contas: níveis de acesso, convite e suspensão", async ({ page, browser }
   const owner = await ownerContext.newPage();
   await routeGitHub(owner, fake);
   await login(owner, fake);
-  await owner.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(owner);
   await expect(owner.getByText("Os níveis de acesso")).toBeVisible();
   await expect(owner.getByText(/Não descarrega: os botões de descarga não aparecem/)).toBeVisible();
   const rita = owner.getByRole("listitem", { name: "Rita" });
@@ -1256,7 +1293,7 @@ test("Gestor: gere as contas até Editor, sem os códigos de acesso", async ({ p
   const owner = await ownerContext.newPage();
   await routeGitHub(owner, fake);
   await login(owner, fake);
-  await owner.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(owner);
   await expect(owner.getByText(/ainda gere as contas/).first()).toBeVisible();
   await owner.getByRole("combobox", { name: "Nível", exact: true }).selectOption("manager");
   await owner.getByRole("button", { name: "Criar convite" }).click();
@@ -1299,10 +1336,70 @@ test("Gestor: gere as contas até Editor, sem os códigos de acesso", async ({ p
   await martaContext.close();
 });
 
+test("administração: só o dono a vê e «Ver como» mostra o site de cada nível sem gravar", async ({
+  page,
+}) => {
+  const fake = await withFakeGitHub(page);
+  await login(page, fake);
+  const nav = page.getByRole("navigation", { name: "principal" });
+  const admin = page.getByRole("link", { name: "Administração", exact: true });
+  await admin.first().click();
+  await expect(page.getByRole("heading", { name: "Administração" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /^Visão geral/ })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  // As Definições já não têm as contas nem os códigos: apontam para aqui.
+  await page.getByRole("link", { name: "Definições" }).first().click();
+  await expect(page.getByRole("link", { name: "Abrir a Administração" })).toBeVisible();
+  await expect(page.getByLabel("Nome de quem recebe o acesso")).toHaveCount(0);
+  await page.getByRole("link", { name: "Abrir a Administração" }).click();
+
+  // Ver como Leitor: a faixa, sem Depositar, «A rever» nem Administração; descarrega.
+  await page.getByRole("tab", { name: /^Ver como/ }).click();
+  await page.getByRole("button", { name: "Ver como Leitor" }).click();
+  await expect(page.getByText("Pré-visualização: a ver como Leitor")).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Depositar" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: /A rever/ })).toHaveCount(0);
+  await expect(admin).toHaveCount(0);
+  const pdf = Object.entries(snapshot.main)
+    .filter(([p]) => p.startsWith("documentos/"))
+    .map(([, b64]) => YAML.parse(Buffer.from(b64 as string, "base64").toString("utf-8")))
+    .find((d) => d.blob.ext === "pdf" && !d.removed && !d.duplicate_of && d.filed_name);
+  await page.goto(`/#/documento/${pdf.id}`);
+  await expect(page.getByRole("button", { name: "Descarregar original" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mudar o nome" })).toHaveCount(0);
+
+  // Observador (trocado na faixa): sem descarregar e com a marca de água.
+  await page.getByRole("combobox", { name: "Ver como" }).selectOption("viewer");
+  await expect(page.getByText("Pré-visualização: a ver como Observador")).toBeVisible();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Descarregar original" })).toHaveCount(0);
+  await expect(page.locator('[style*="image/svg+xml"]').first()).toBeAttached();
+
+  // Organizador: o lápis aparece, mas nada chega ao repositório.
+  await page.getByRole("combobox", { name: "Ver como" }).selectOption("organizer");
+  const commits = fake.repos.get(REPO)!.commits.length;
+  await page.getByRole("button", { name: "Mudar o nome" }).click();
+  const title = page.getByRole("form", { name: "Mudar o nome" });
+  await title.getByLabel("Nome", { exact: true }).fill("Não deve ficar");
+  await title.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText(/Pré-visualização: nada foi gravado/)).toBeVisible();
+  expect(fake.repos.get(REPO)!.commits.length).toBe(commits);
+
+  // Recarregar mantém a pré-visualização (só neste separador); sair volta à Administração.
+  await page.reload();
+  await expect(page.getByText("Pré-visualização: a ver como Organizador")).toBeVisible();
+  await page.getByRole("button", { name: "Sair da pré-visualização" }).click();
+  await expect(page.getByRole("button", { name: "Ver como Leitor" })).toBeVisible();
+  await expect(page.getByText(/Pré-visualização: a ver como/)).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Depositar" })).toBeVisible();
+});
+
 test("acesso temporário: o dono cria um código e outra pessoa entra com ele", async ({ page }) => {
   const fake = await withFakeGitHub(page);
   await login(page, fake);
-  await page.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(page);
   await page.getByLabel("Nome de quem recebe o acesso").fill("Ana");
   await expect(page.getByRole("link", { name: /Criar o token no GitHub/ })).toHaveAttribute(
     "href",
@@ -1314,6 +1411,8 @@ test("acesso temporário: o dono cria um código e outra pessoa entra com ele", 
   expect(code.startsWith("KN1-")).toBe(true);
 
   // Outra pessoa (sem sessão) entra com o código.
+  // «Terminar sessão» está nas Definições (o dono estava na Administração).
+  await page.getByRole("link", { name: "Definições" }).first().click();
   await page.getByRole("button", { name: "Terminar sessão" }).first().click();
   await page.goto("/#/?entrar=codigo");
   await page.getByRole("dialog").getByLabel("Código de acesso").fill(code);
@@ -1343,7 +1442,7 @@ test("os códigos de acesso vêem-se em qualquer browser onde o dono entre", asy
   const fake = await withFakeGitHub(page);
   fake.readOnlyTokens.add("token-da-ana");
   await login(page, fake);
-  await page.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(page);
   await page.getByRole("radio", { name: /Só ver e descarregar/ }).check();
   await page.getByLabel("Nome de quem recebe o acesso").fill("Ana");
   await page.getByLabel("Cola aqui o token criado").fill("token-da-ana");
@@ -1355,7 +1454,7 @@ test("os códigos de acesso vêem-se em qualquer browser onde o dono entre", asy
   const other = await (await browser.newContext()).newPage();
   await routeGitHub(other, fake);
   await login(other, fake);
-  await other.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(other);
   const row = other.getByRole("listitem", { name: "Ana" });
   await row.getByRole("button", { name: "Ver código" }).click();
   await expect(row.getByLabel("Código de Ana")).toHaveValue(code);
@@ -1379,7 +1478,7 @@ test("código «só ver e descarregar»: vê e descarrega tudo, não muda nada",
   const fake = await withFakeGitHub(page);
   fake.readOnlyTokens.add("token-so-leitura");
   await login(page, fake);
-  await page.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(page);
   await page.getByRole("radio", { name: /Só ver e descarregar/ }).check();
   await page.getByLabel("Nome de quem recebe o acesso").fill("Rui");
   const tokenLink = page.getByRole("link", { name: /Criar o token no GitHub/ });
@@ -1397,6 +1496,7 @@ test("código «só ver e descarregar»: vê e descarrega tudo, não muda nada",
   expect(registry.accesses[0]).toMatchObject({ name: "Rui", scope: "read" });
 
   // Rui entra com o código: vê tudo, nada para mudar.
+  await page.getByRole("link", { name: "Definições" }).first().click();
   await page.getByRole("button", { name: "Terminar sessão" }).first().click();
   await page.goto("/#/?entrar=codigo");
   await page.getByRole("dialog").getByLabel("Código de acesso").fill(code);
@@ -1448,7 +1548,7 @@ test("código «só ver e descarregar»: vê e descarrega tudo, não muda nada",
 test("gerir os acessos: suspender, reactivar e terminar um código", async ({ page }) => {
   const fake = await withFakeGitHub(page);
   await login(page, fake);
-  await page.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(page);
   await page.getByLabel("Nome de quem recebe o acesso").fill("Ana");
   // Um código novo também pode ser permanente: o token pedido ao GitHub não tem prazo.
   await page
@@ -1492,6 +1592,8 @@ test("gerir os acessos: suspender, reactivar e terminar um código", async ({ pa
   expect(registry()).toContain("status: paused");
 
   // Com o acesso suspenso, o código não entra.
+  // «Terminar sessão» está nas Definições (o dono estava na Administração).
+  await page.getByRole("link", { name: "Definições" }).first().click();
   await page.getByRole("button", { name: "Terminar sessão" }).first().click();
   await page.goto("/#/?entrar=codigo");
   await page.getByRole("dialog").getByLabel("Código de acesso").fill(code);
@@ -1500,12 +1602,13 @@ test("gerir os acessos: suspender, reactivar e terminar um código", async ({ pa
 
   // Reactivado, entra outra vez.
   await login(page, fake);
-  await page.getByRole("link", { name: "Definições" }).first().click();
+  await openAdmin(page);
   await page
     .getByRole("listitem", { name: "Ana" })
     .getByRole("button", { name: "Reactivar" })
     .click();
   await expect(page.getByRole("listitem", { name: "Ana" }).getByText("activo")).toBeVisible();
+  await page.getByRole("link", { name: "Definições" }).first().click();
   await page.getByRole("button", { name: "Terminar sessão" }).first().click();
   await page.goto("/#/?entrar=codigo");
   await page.getByRole("dialog").getByLabel("Código de acesso").fill(code);
@@ -1516,6 +1619,9 @@ test("gerir os acessos: suspender, reactivar e terminar um código", async ({ pa
   ).toBeVisible();
 
   // Terminado pelo dono, quem está dentro sai na verificação seguinte (aqui, ao recarregar).
+  // Antes, a primeira verificação (a da faixa) tem de ter acabado: se ainda estivesse a
+  // caminho, já via o acesso terminado e a mensagem aparecia (e perdia-se) antes de recarregar.
+  await page.waitForLoadState("networkidle");
   const main = fake.repos.get(REPO)!.branches.main!;
   main["acessos.yaml"] = Buffer.from(registry().replace("status: active", "status: revoked"));
   await page.reload();
@@ -1674,6 +1780,63 @@ async function openPracticeWith(
   };
   return { studio, output, run };
 }
+
+test("modo de programação: o turtle do Python desenha ao lado da consola", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { studio, output, run } = await openPracticeWith(page, [
+    {
+      title: "Desenho",
+      language: "python",
+      code: [
+        "import turtle",
+        "t = turtle.Turtle()",
+        "t.speed(0)",
+        'turtle.bgcolor("#fdf6e3")',
+        't.color("navy", "gold")',
+        "t.begin_fill()",
+        "for _ in range(5):",
+        "    t.forward(150)",
+        "    t.right(144)",
+        "t.end_fill()",
+        "t.penup(); t.goto(-60, -80); t.pendown()",
+        't.write("Estrela", font=("Arial", 16, "bold"))',
+        "print('lados:', 5)",
+        "turtle.onkey(lambda: None, 'Up')",
+        "turtle.done()",
+      ].join("\n"),
+    },
+    { title: "Sem desenho", language: "python", code: "print('só texto')" },
+  ]);
+  const preview = studio.getByTitle("Pré-visualização", { exact: true });
+  await expect(preview).toBeHidden();
+  await run("Desenho");
+  await expect(output).toContainText("lados: 5", { timeout: 120_000 });
+  await expect(output).toContainText("não responde a teclas");
+  await expect(preview).toBeVisible();
+  // O desenho está mesmo no canvas do executor: o fundo escolhido e o dourado da estrela.
+  const runner = page.frames().find((frame) => frame.url().includes("/runner/"))!;
+  await expect
+    .poll(
+      () =>
+        runner.evaluate(() => {
+          const canvas = document.querySelector("canvas");
+          if (!canvas?.width) return [];
+          const data = canvas
+            .getContext("2d")!
+            .getImageData(0, 0, canvas.width, canvas.height).data;
+          const seen = new Set<string>();
+          for (let i = 0; i < data.length; i += 4 * 7)
+            seen.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+          return [...seen];
+        }),
+      { timeout: 20_000 },
+    )
+    .toEqual(expect.arrayContaining(["253,246,227", "255,215,0"]));
+  // Um programa sem desenho volta a mostrar só a consola.
+  await run("Sem desenho");
+  await expect(output).toContainText("só texto");
+  await expect(preview).toBeHidden();
+});
 
 test("modo de programação: C e C++ compilam e correm no browser", async ({ page }) => {
   test.setTimeout(180_000);

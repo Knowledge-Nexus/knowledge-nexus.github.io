@@ -2,7 +2,7 @@ import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { FileBadge } from "../../components/FileBadge";
-import { IconDownload, IconGlobe, IconLock, IconStack } from "../../components/icons";
+import { IconDownload, IconGlobe, IconLock, IconSearch, IconStack } from "../../components/icons";
 import {
   Badge,
   Button,
@@ -25,6 +25,7 @@ import { useLabels } from "../../lib/labels";
 import { useRemovals } from "../../lib/removal";
 import { documentDate, documentTitle, originalName } from "../../lib/titles";
 import { typeColor } from "../../lib/typeColors";
+import { searchDocuments, textMatcher } from "../../lib/unitSearch";
 import { useFieldSaver } from "../document/DocumentFields";
 import { QuestionBank } from "../questions/QuestionBank";
 import { CourseCreator } from "./CourseManager";
@@ -258,6 +259,8 @@ function UnitDetail(props: { unitKey: string }) {
   const [unitSaved, setUnitSaved] = useState(false);
   const year = params.get("ano") ?? "";
   const onlyToConfirm = params.get("confirmar") === "1";
+  const query = params.get("procurar") ?? "";
+  const match = textMatcher(query);
   if (!meta) return null;
   const unit = labels.units.find((u) => u.key === props.unitKey);
   // O que acabaste de remover já não aparece, mesmo antes de o índice ser actualizado.
@@ -289,7 +292,26 @@ function UnitDetail(props: { unitKey: string }) {
   // parecia repetido).
   const manyYears = new Set(allDocs.map((d) => d.academic_year ?? "")).size > 1;
   const titleOf = (doc: DocumentRow) => documentTitle(doc, labels);
-  const docs = onlyToConfirm ? allDocs.filter(typeToConfirm) : allDocs;
+  const shown = onlyToConfirm ? allDocs.filter(typeToConfirm) : allDocs;
+  // A pesquisa da cadeira: título, nome do ficheiro, tipo, ano lectivo e conjunto.
+  const docs = match
+    ? searchDocuments(shown, (d) =>
+        match(
+          titleOf(d),
+          originalName(d),
+          d.display_name,
+          d.document_type ? labels.term("document_types", d.document_type) : null,
+          d.academic_year,
+          d.bundle_name,
+        ),
+      )
+    : shown;
+  const setQuery = (value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set("procurar", value);
+    else next.delete("procurar");
+    setParams(next, { replace: true });
+  };
   const byType = new Map<string, DocumentRow[]>();
   for (const doc of docs) {
     const key = doc.document_type ?? "outros";
@@ -562,6 +584,26 @@ function UnitDetail(props: { unitKey: string }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        <label className="search-field flex min-w-56 flex-1 items-center gap-2 rounded-full border border-line-strong bg-sheet px-3 py-1.5 text-sm focus-within:border-pen focus-within:ring-2 focus-within:ring-pen/30 sm:max-w-sm">
+          <IconSearch size={15} className="shrink-0 text-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              showQuestions ? t("library.search_questions") : t("library.search_placeholder")
+            }
+            aria-label={
+              showQuestions ? t("library.search_questions") : t("library.search_placeholder")
+            }
+            className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
+          />
+        </label>
+        {match && !showQuestions && (
+          <span className="text-sm text-muted" aria-live="polite">
+            {t("library.search_count", { count: docs.length })}
+          </span>
+        )}
         <select
           aria-label={t("library.all_years")}
           className="rounded-full border border-line-strong bg-sheet px-3 py-1.5 text-sm"
@@ -602,10 +644,14 @@ function UnitDetail(props: { unitKey: string }) {
       {error ? <ErrorBox error={error} /> : null}
       {notice && <Notice>{notice}</Notice>}
       {showQuestions ? (
-        <QuestionBank docs={exams} focus={params.get("exame")} />
+        <QuestionBank docs={exams} focus={params.get("exame")} match={match} />
       ) : (
         <>
-          {docs.length === 0 && <Empty>{t("library.empty")}</Empty>}
+          {docs.length === 0 && (
+            <Empty>
+              {match ? t("library.search_empty", { query: query.trim() }) : t("library.empty")}
+            </Empty>
+          )}
 
           {types.length > 0 && (
             <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">

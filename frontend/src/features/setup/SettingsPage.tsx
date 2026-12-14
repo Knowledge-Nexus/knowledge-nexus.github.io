@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconGlobe } from "../../components/icons";
-import { Button, Card, ErrorBox, PageHeader } from "../../components/ui";
+import { Link } from "react-router";
+import { IconGlobe, IconShield } from "../../components/icons";
+import { Button, buttonClass, Card, ErrorBox, PageHeader } from "../../components/ui";
 import { clearCache } from "../../data/cache";
 import { useApp } from "../../data/context";
 import { GitHubDataSource } from "../../data/source";
 import { academicYears, formatWhen, useLabels } from "../../lib/labels";
 import { managesAccounts } from "../../lib/ranks";
-import { AccessManager } from "./AccessManager";
 import { AccountCard, AccountsManager } from "./AccountsManager";
-import { InviteCard } from "./InviteCard";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -78,73 +77,77 @@ export function SettingsPage() {
         </div>
       </Card>
       {account && <AccountCard account={account} />}
-      {owner && <AccountsManager token={source.client.token} />}
+      {/* As contas, os códigos de acesso e a partilha do dono estão na Administração. */}
+      {owner && (
+        <Card title={t("admin.title")}>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <p className="max-w-xl text-ink-soft">{t("admin.moved")}</p>
+            <Link to="/admin" className={buttonClass("secondary")}>
+              <IconShield size={16} /> {t("admin.open")}
+            </Link>
+          </div>
+        </Card>
+      )}
       {!owner && account && managesAccounts(account.user.access) && (
         <AccountsManager token={account.token} manager />
       )}
-      {owner && <InviteCard owner={source.repo.owner} name={source.repo.name} />}
-      {owner && <AccessManager source={source} />}
       {/* «Só ver e descarregar» e contas: nada do que se segue é para eles (são escolhas do
           dono: partilha e inscrições). */}
+      {guest?.scope !== "read" && !account && !owner && (
+        <Card title={t("settings.sharing")}>
+          <div className="space-y-2 text-sm">
+            <p className="text-ink-soft">{t("settings.sharing_intro")}</p>
+            <p>{t("settings.sharing_count", { count: publicCount })}</p>
+            <a className="inline-flex items-center gap-1.5 text-pen underline" href="#/publico">
+              <IconGlobe size={15} /> {t("settings.sharing_public_page")}
+            </a>
+            <p className="text-xs text-muted">{t("settings.sharing_setup")}</p>
+          </div>
+        </Card>
+      )}
       {guest?.scope !== "read" && !account && (
-        <>
-          <Card title={t("settings.sharing")}>
-            <div className="space-y-2 text-sm">
-              <p className="text-ink-soft">{t("settings.sharing_intro")}</p>
-              <p>{t("settings.sharing_count", { count: publicCount })}</p>
-              <a className="inline-flex items-center gap-1.5 text-pen underline" href="#/publico">
-                <IconGlobe size={15} /> {t("settings.sharing_public_page")}
-              </a>
-              <p className="text-xs text-muted">{t("settings.sharing_setup")}</p>
-            </div>
-          </Card>
-          <Card title={t("settings.enrollments")}>
-            <div className="space-y-3 text-sm">
-              <ul className="grid gap-1 sm:grid-cols-2">
-                {labels.units.map((u) => (
-                  <li key={u.key}>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={selection.has(u.key)}
-                        onChange={(e) => {
-                          const next = new Set(selection);
-                          if (e.target.checked) next.add(u.key);
-                          else next.delete(u.key);
-                          setSelection(next);
-                        }}
-                      />
-                      {labels.unit(u.key)}
-                    </label>
-                  </li>
+        <Card title={t("settings.enrollments")}>
+          <div className="space-y-3 text-sm">
+            <ul className="grid gap-1 sm:grid-cols-2">
+              {labels.units.map((u) => (
+                <li key={u.key}>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selection.has(u.key)}
+                      onChange={(e) => {
+                        const next = new Set(selection);
+                        if (e.target.checked) next.add(u.key);
+                        else next.delete(u.key);
+                        setSelection(next);
+                      }}
+                    />
+                    {labels.unit(u.key)}
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <label>
+              {t("setup.academic_year")}{" "}
+              <select
+                className="rounded border border-line-strong px-2 py-1"
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+              >
+                {academicYears().map((y) => (
+                  <option key={y}>{y}</option>
                 ))}
-              </ul>
-              <label>
-                {t("setup.academic_year")}{" "}
-                <select
-                  className="rounded border border-line-strong px-2 py-1"
-                  value={year}
-                  onChange={(e) => setYear(e.target.value)}
-                >
-                  {academicYears().map((y) => (
-                    <option key={y}>{y}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={tutor}
-                  onChange={(e) => setTutor(e.target.checked)}
-                />
-                {t("settings.tutor_mode")}
-              </label>
-              {error ? <ErrorBox error={error} /> : null}
-              {saved && <p className="text-sage">✓ {t("common.pending_sync")}</p>}
-              <Button onClick={() => void save()}>{t("common.save")}</Button>
-            </div>
-          </Card>
-        </>
+              </select>
+            </label>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={tutor} onChange={(e) => setTutor(e.target.checked)} />
+              {t("settings.tutor_mode")}
+            </label>
+            {error ? <ErrorBox error={error} /> : null}
+            {saved && <p className="text-sage">✓ {t("common.pending_sync")}</p>}
+            <Button onClick={() => void save()}>{t("common.save")}</Button>
+          </div>
+        </Card>
       )}
     </div>
   );

@@ -58,13 +58,22 @@ export function hasFlash(): boolean {
   }
 }
 
-export function takeFlash(): string | null {
+/** A mensagem à espera, sem a gastar: lê-se ao montar o ecrã de entrada e só se apaga
+ * (`clearFlash`) depois de ele aparecer. Gastá-la logo ao ler perdia-a quando o React deita
+ * fora uma renderização e a repete (as navegações correm numa transição). */
+export function peekFlash(): string | null {
   try {
-    const code = sessionStorage.getItem(FLASH);
-    sessionStorage.removeItem(FLASH);
-    return code;
+    return sessionStorage.getItem(FLASH);
   } catch {
     return null;
+  }
+}
+
+export function clearFlash(): void {
+  try {
+    sessionStorage.removeItem(FLASH);
+  } catch {
+    // sem armazenamento: não havia mensagem
   }
 }
 
