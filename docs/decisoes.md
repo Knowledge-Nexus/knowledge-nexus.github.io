@@ -21,6 +21,7 @@
 | 17 | Na interface diz-se **"cadeira"**, não "UC" | "UC" confunde-se com Universidade de Coimbra. No código continua `unit` |
 | 18 | **Público/privado por cadeira**, com excepções por documento; privado por defeito | Escolha do utilizador: decide o que partilha e respeita pedidos dos docentes |
 | 19 | Material público num **repositório público separado**, servido pelo Pages | O repositório de dados continua privado (fronteira de segurança). Mesma origem que a interface: sem token, sem CORS, sem limites da API. Um só commit, para que despartilhar remova mesmo |
+| 20 | **C, C++ e Java a correr no browser** (Clang em WebAssembly e CheerpJ), sem servidor | O código do aluno não sai do browser e não há nada para manter nem pagar. Custos: descargas grandes na primeira vez, sem `catch` no C++ e o CheerpJ vindo do CDN dele (licença gratuita com crédito). Um servidor de execução (Piston) fica para quando for preciso |
 
 ## Por decidir
 

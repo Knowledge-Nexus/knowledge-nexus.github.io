@@ -1,7 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Local (contentor com Chromium pré-instalado): PW_CHROMIUM_PATH=/opt/pw-browsers/chromium
+// Local (contentor com Chromium pré-instalado): PW_CHROMIUM_PATH=/opt/pw-browsers/chromium.
+// Com um proxy para a rede (o teste do Java vai ao CheerpJ): PW_PROXY=http://… .
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+const proxy = process.env.PW_PROXY
+  ? { server: process.env.PW_PROXY, bypass: "localhost,127.0.0.1" }
+  : undefined;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -14,7 +18,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: { executablePath } } },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], launchOptions: { executablePath, proxy } },
+    },
   ],
   webServer: {
     command: "pnpm build && pnpm preview --port 4173 --strictPort",

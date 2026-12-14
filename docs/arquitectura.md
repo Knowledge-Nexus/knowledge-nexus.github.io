@@ -99,10 +99,35 @@ como público.
   IndexedDB da aplicação), com workers que se terminam em «Parar». Python com o Pyodide
   (worker clássico; um worker de módulo feito de um blob não arranca numa origem opaca),
   JavaScript, SQL com o sql.js (base nova em memória) e HTML num iframe dentro do executor,
-  com a consola ligada à aplicação. Java, C e C++ escrevem-se e guardam-se, mas ainda não
-  correm. O Pyodide e o sql.js vêm de `node_modules` e são copiados para `runner/` na
-  construção (`vite.config.ts`); como o executor tem origem opaca, precisam de CORS (o
-  GitHub Pages responde com `Access-Control-Allow-Origin: *`).
+  com a consola ligada à aplicação. O Pyodide, o sql.js, o Clang e o resto vêm de
+  `node_modules` e são copiados para `runner/` na construção (`vite.config.ts`); como o
+  executor tem origem opaca, precisam de CORS (o GitHub Pages responde com
+  `Access-Control-Allow-Origin: *` e comprime o `.wasm`; o `.tar` dos recursos do Clang, que
+  ele não comprime, vai já em `.tar.gz` e o executor descomprime-o se o servidor não o tiver
+  feito).
+- **C e C++** compilam-se no browser com o Clang em WebAssembly (`@yowasp/clang`: LLVM, a
+  libc do wasi e a libc++). O compilador fica num worker que se mantém entre execuções (a
+  primeira descarrega cerca de 27 MB comprimidos) e o programa compilado corre noutro worker,
+  com `@bjorn3/browser_wasi_shim` (sistema de ficheiros em memória; o stdin entrega uma linha
+  de cada vez e mostra-a no resultado). Com o código do aluno compila-se um ficheiro de apoio
+  (`nativeSupport` em `lib/compiled.ts`) que tira o buffer ao stdout, para as perguntas
+  aparecerem antes da resposta, e, no C++, substitui `__cxa_throw`: esta libc++ não tem
+  excepções, por isso um `throw` mostra o tipo da excepção e termina o programa (o `catch`
+  não apanha nada). As falhas do WebAssembly (abort, memória, divisão por zero, pilha) dão
+  uma frase em português.
+- **Java** corre com o CheerpJ 5 (uma JVM com o JDK 21 em WebAssembly). A licença gratuita
+  obriga a carregá-lo do CDN da Leaning Technologies (`cjrtnc.leaningtech.com`) e a mostrar
+  «Built with CheerpJ», que aparece no resultado. O código do aluno não sai do browser: o
+  lançador de um só ficheiro do javac compila-o em memória. `prepareJava` apaga a linha
+  `package`, descobre a classe com `main` e acrescenta, na linha do último import, uma classe
+  `NexusExecutor` que redirecciona `System.out`, `System.err` e `System.in` para uma função
+  nativa do executor (assim as linhas dos erros não mudam; `cleanJavaDiagnostics` tira-a das
+  mensagens). Numa origem opaca o CheerpJ não arranca sozinho: não há IndexedDB (usa-se o
+  `fake-indexeddb`, em memória) e as mensagens para o iframe auxiliar dele, que levam a
+  origem do executor, perdem-se (`patchCheerpFrame` envia-as com `"*"`, só para esse
+  iframe). Uma JVM não se pára por dentro, por isso «Parar» recarrega o executor.
+  Limitações do CheerpJ: os erros de execução não têm número de linha e algumas mensagens
+  de excepção vêm vazias.
 - As resoluções ficam em `anotacoes/programar/<documento>/<pessoa>.json`. Antes de passar a
   outro exercício ou de sair com alterações por guardar, a interface pergunta se as queres
   guardar; até lá ficam num rascunho no browser.
@@ -163,6 +188,8 @@ como público.
   repositório de dados ou no da aplicação, e só faz push se o conteúdo mudou.
 - **Código dos exercícios:** corre só quando se carrega em «Executar», no executor com
   origem opaca (ver «Modo de programação»); a CSP da aplicação só lhe dá `frame-src 'self'`.
+  O executor do Java carrega o CheerpJ do CDN dele, mas fica dentro do mesmo iframe isolado:
+  não vê o token nem os dados da aplicação, e o código do aluno não é enviado a ninguém.
 - **Neste repositório:** a guarda de binários impede commits de documentos.
 - **No workflow do repositório de dados:** uma guarda falha se algum commit alterar ou
   apagar ficheiros em `originais/`.

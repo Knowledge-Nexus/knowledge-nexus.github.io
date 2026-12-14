@@ -3,8 +3,9 @@
   Executor do modo de programação. Abre-se num iframe com sandbox="allow-scripts" (origem
   opaca): o código que se corre aqui não chega ao token, ao localStorage nem à cache da
   aplicação. Recebe o código por postMessage e devolve o que o programa escreve. O Python
-  (Pyodide), o JavaScript e o SQL (sql.js) correm em workers, que se terminam com «Parar»;
-  o HTML mostra-se aqui mesmo, num iframe dentro deste.
+  (Pyodide), o JavaScript, o SQL (sql.js) e o C e C++ (Clang em WebAssembly) correm em
+  workers, que se terminam com «Parar»; o Java (CheerpJ) corre nesta página, que se recarrega
+  para o parar; o HTML mostra-se aqui mesmo, num iframe dentro de #preview.
 -->
 <html lang="pt-PT">
   <head>
@@ -13,12 +14,13 @@
     <title>Executor</title>
     <style>
       html,
-      body {
+      body,
+      #preview {
         margin: 0;
         height: 100%;
         background: #fff;
       }
-      iframe {
+      #preview iframe {
         border: 0;
         width: 100%;
         height: 100%;
@@ -27,6 +29,9 @@
     </style>
   </head>
   <body>
+    <div id="preview"></div>
+    <!-- Onde o CheerpJ escreve por omissão: aqui só chegam as mensagens do compilador de Java. -->
+    <pre id="console" hidden></pre>
     <script src="runner.js"></script>
   </body>
 </html>

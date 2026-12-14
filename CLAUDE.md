@@ -201,7 +201,7 @@ docs/              arquitectura, modelo de dados, repositório de dados, decisõ
 | Worker (R2 e contas) | `node --test worker/test/*.test.mjs`; publicar: `cd worker && npx wrangler deploy` |
 | Índice de contrato | `uv run python tests/contrato/gerar_indice.py frontend/test-fixtures/contrato` |
 | E2E | `uv run python tests/e2e/gerar_repo.py frontend/test-fixtures/e2e/repo.json && pnpm -C frontend e2e` |
-| E2E neste contentor | prefixar com `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` |
+| E2E neste contentor | prefixar com `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (o teste do Java só corre com `E2E_CHEERPJ=1` e, aqui, `PW_PROXY=$HTTPS_PROXY`) |
 | Ferramentas de sistema | `uv run nexus verificar` |
 | Repositório de dados novo | `uv run nexus scaffold <pasta> --dono <login>` |
 | Pipeline local | `uv run nexus processar --repo <pasta> [--sem-push]` |
@@ -311,12 +311,22 @@ Dependências de sistema (Ubuntu/WSL2):
     resoluções pessoais» e «Ver resoluções de outras pessoas» (só leitura, «De quem», «Copiar
     para as minhas resoluções»). Antes de mudar de exercício, apagar ou sair com alterações,
     pergunta se quer guardar (rascunho no localStorage até lá). Correr: Python, JavaScript,
-    HTML e SQL, num iframe `sandbox="allow-scripts allow-modals"` sem a origem do site
-    (`public/runner/`, `useRunner.ts`; Python com Pyodide e SQL com sql.js, em workers
-    clássicos criados de um blob, porque os workers módulo falham numa origem opaca); Java, C
-    e C++ só se editam e guardam. O Pyodide e o sql.js são copiados para `runner/pyodide/` e
-    `runner/sqljs/` no build pelo plugin `nexus-runtime-files` (`vite.config.ts`; no dev, um
-    middleware serve-os com CORS). Gravação: `anotacoes/programar/<doc>/<quem>.json` (o login
+    HTML, SQL, C, C++ e Java, num iframe `sandbox="allow-scripts allow-modals"` sem a origem
+    do site (`public/runner/`, `useRunner.ts`; Python com Pyodide e SQL com sql.js, em workers
+    clássicos criados de um blob, porque os workers módulo falham numa origem opaca). C e C++:
+    Clang em WebAssembly (`@yowasp/clang`, num worker que fica vivo) e o programa num worker
+    próprio com `@bjorn3/browser_wasi_shim` (stdin uma linha de cada vez); com o código vai
+    `nativeSupport` (`lib/compiled.ts`: stdout sem buffer e, no C++, `__cxa_throw` que mostra
+    o tipo da excepção e termina, porque esta libc++ não tem excepções: o `catch` não apanha
+    nada). Java: CheerpJ 5 (JDK 21) do CDN da Leaning Technologies (a licença gratuita obriga
+    a carregá-lo de lá e ao crédito «Built with CheerpJ» no resultado), com o lançador de um
+    só ficheiro do javac; `prepareJava` acrescenta a classe `NexusExecutor` na linha do último
+    import (as linhas não mudam) e `cleanJavaDiagnostics` tira-a dos erros. Numa origem opaca
+    o CheerpJ precisa de um IndexedDB em memória (`fake-indexeddb`) e de um `postMessage` com
+    `"*"` para o iframe dele (`patchCheerpFrame`); «Parar» no Java recarrega o executor
+    (`restarting`). O Pyodide, o sql.js, o Clang, o shim e o `fake-indexeddb` são copiados para
+    `runner/` no build pelo plugin `nexus-runtime-files` (`vite.config.ts`, o `.tar` do Clang
+    em `.tar.gz`, `GZIPPED_FILES`; no dev, um middleware serve-os com CORS). Gravação: `anotacoes/programar/<doc>/<quem>.json` (o login
     do dono, `convidado-<nome>` ou `conta-<id>`), um commit «resoluções: <doc>»; contas
     Observador e Leitor na D1 (`marks`, chave `programar.<doc>`), convidados só de leitura e
     material público no localStorage (`savesPracticeLocally`). As resoluções de outras pessoas

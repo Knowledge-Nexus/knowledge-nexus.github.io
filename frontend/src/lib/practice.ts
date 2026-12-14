@@ -24,12 +24,18 @@ export const LANGUAGES = [
 ] as const;
 export type PracticeLanguage = (typeof LANGUAGES)[number];
 
-/** As que correm no browser (`public/runner/`); as outras só se escrevem e guardam. */
+/**
+ * As que correm no browser (`public/runner/`); as outras só se escrevem e guardam. O C e o C++
+ * compilam-se com o Clang em WebAssembly e o Java com o CheerpJ (`lib/compiled.ts`).
+ */
 export const RUNNABLE: ReadonlySet<PracticeLanguage> = new Set([
   "python",
   "javascript",
   "html",
   "sql",
+  "java",
+  "c",
+  "cpp",
 ]);
 
 const EXTENSIONS: Record<string, PracticeLanguage> = {

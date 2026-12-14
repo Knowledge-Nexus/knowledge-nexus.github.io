@@ -503,7 +503,7 @@ function Studio(props: {
         {showOriginal && (
           <section
             aria-label={t("practice.original")}
-            className={`min-h-0 overflow-auto bg-paper p-3 text-ink ${showCode ? "h-1/2 lg:h-auto lg:w-1/2" : "flex-1"}`}
+            className={`min-h-0 overflow-auto bg-paper p-3 text-ink ${showCode ? "h-1/2 lg:h-auto lg:w-1/2 lg:shrink-0" : "flex-1"}`}
           >
             {isCode ? (
               original.isLoading ? (
@@ -520,10 +520,10 @@ function Studio(props: {
         )}
         <section
           aria-label={t("practice.code")}
-          className={`min-h-0 flex-1 flex-col ${showCode ? "flex" : "hidden"}`}
+          className={`min-h-0 min-w-0 flex-1 flex-col ${showCode ? "flex" : "hidden"}`}
         >
           <div className="flex min-h-0 flex-1 flex-col">{workspace}</div>
-          <Output runner={runner} />
+          <Output runner={runner} language={activePage?.language ?? null} />
         </section>
       </div>
       {ask && (
@@ -760,7 +760,7 @@ function Workspace(props: {
             {t("practice.input")}
           </button>
         )}
-        <RunStatus state={runner.state} language={runner.language} />
+        <RunStatus state={runner.state} progress={runner.progress} language={runner.language} />
         {!runnable && <span className="text-white/50">{t("practice.not_runnable")}</span>}
         <span className="ml-auto">{props.actions?.(page)}</span>
       </div>
@@ -791,12 +791,26 @@ function Workspace(props: {
   );
 }
 
-function RunStatus(props: { state: RunState; language: PracticeLanguage | null }) {
+function RunStatus(props: {
+  state: RunState;
+  progress: number | null;
+  language: PracticeLanguage | null;
+}) {
   const { t } = useTranslation();
-  if (props.state === "loading")
+  if (props.state === "loading") {
+    const language = t(`practice.languages.${props.language ?? "python"}`);
     return (
-      <span className="text-white/70">
-        {t("practice.loading", { language: t(`practice.languages.${props.language ?? "python"}`) })}
+      <span className="text-white/70" role="status">
+        {props.progress === null
+          ? t("practice.loading", { language })
+          : t("practice.loading_progress", { language, percent: Math.floor(props.progress * 100) })}
+      </span>
+    );
+  }
+  if (props.state === "compiling")
+    return (
+      <span className="text-white/70" role="status">
+        {t("practice.compiling")}
       </span>
     );
   if (props.state === "running")
@@ -812,9 +826,13 @@ const STREAM_CLASS: Record<OutputChunk["stream"], string> = {
 };
 
 /** O resultado: a consola e, no HTML, a pré-visualização (o próprio executor). */
-function Output(props: { runner: ReturnType<typeof useRunner> }) {
+function Output(props: {
+  runner: ReturnType<typeof useRunner>;
+  language: PracticeLanguage | null;
+}) {
   const { t } = useTranslation();
   const { runner } = props;
+  const java = props.language === "java" || runner.language === "java";
   const html = runner.language === "html";
   const consoleRef = useRef<HTMLPreElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: desce quando chega saída nova
@@ -836,9 +854,21 @@ function Output(props: { runner: ReturnType<typeof useRunner> }) {
               : t("practice.failed")}
           </span>
         )}
+        {java && (
+          // Crédito que a licença gratuita do CheerpJ pede.
+          <a
+            href="https://cheerpj.com"
+            target="_blank"
+            rel="noreferrer"
+            title={t("practice.java_credit_hint")}
+            className="ml-auto text-white/50 underline-offset-2 hover:underline"
+          >
+            {t("practice.java_credit")}
+          </a>
+        )}
         <button
           type="button"
-          className="ml-auto rounded px-2 py-0.5 hover:bg-white/10"
+          className={`${java ? "" : "ml-auto "}rounded px-2 py-0.5 hover:bg-white/10`}
           onClick={runner.clear}
         >
           {t("practice.clear")}

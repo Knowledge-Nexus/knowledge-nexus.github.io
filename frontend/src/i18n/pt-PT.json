@@ -800,9 +800,13 @@
     "run_hint": "Executar (Ctrl+Enter)",
     "stop": "Parar",
     "input": "Entrada",
-    "input_hint": "O que o programa lê: uma linha para cada input() (ou prompt() no JavaScript).",
+    "input_hint": "O que o programa lê, uma linha de cada vez: input() no Python, scanf ou cin no C e C++, Scanner no Java, prompt() no JavaScript.",
     "loading": "A preparar o {{language}}… (só da primeira vez)",
+    "loading_progress": "A preparar o {{language}}… {{percent}} % (só da primeira vez)",
+    "compiling": "A compilar…",
     "running": "A correr…",
+    "java_credit": "Built with CheerpJ",
+    "java_credit_hint": "O Java corre no teu browser com o CheerpJ, descarregado do servidor da Leaning Technologies. O teu código não sai do computador.",
     "output": "Resultado",
     "output_empty": "Carrega em «Executar» (Ctrl+Enter) para ver o resultado.",
     "output_limit": "A saída passou do limite: o programa foi parado.",
@@ -826,7 +830,20 @@
     "open_bundle_one": "Abrir o ficheiro de código do conjunto",
     "open_bundle_other": "Abrir os {{count}} ficheiros de código do conjunto",
     "bundle_opened_one": "1 ficheiro aberto como exercício.",
-    "bundle_opened_other": "{{count}} ficheiros abertos como exercícios."
+    "bundle_opened_other": "{{count}} ficheiros abertos como exercícios.",
+    "runner": {
+      "stopped": "Parado.",
+      "not_runnable": "Esta linguagem ainda não corre no browser: {{language}}",
+      "exit_code": "O programa terminou com o código {{code}}.",
+      "crash_abort": "O programa terminou de forma anormal (abort).",
+      "crash_memory": "Acesso à memória fora dos limites: um índice ou ponteiro errado, ou uma recursão demasiado funda.",
+      "crash_divide": "Divisão inteira por zero.",
+      "crash_stack": "Recursão demasiado funda: a pilha esgotou-se.",
+      "crash_other": "O programa terminou com um erro: {{message}}",
+      "cpp_exception": "Excepção lançada ({{type}}). Aqui o C++ não consegue apanhar excepções (catch), por isso o programa terminou.",
+      "java_no_main": "Não encontrei o main na classe {{name}}: public static void main(String[] args).",
+      "java_unavailable": "Não foi possível carregar o Java (CheerpJ). Confirma a ligação à internet e tenta de novo."
+    }
   },
   "reader": {
     "title": "Modo de leitura",

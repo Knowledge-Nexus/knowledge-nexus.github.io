@@ -1643,6 +1643,140 @@ test("«A rever»: filtros, teclado e passar logo ao documento seguinte", async 
   expect(record.classification.unit.method).toBe("user");
 });
 
+/** Abre «Programar» num PDF com as resoluções (da aluna) que se passam. */
+async function openPracticeWith(
+  page: import("@playwright/test").Page,
+  pages: { title: string; language: string; code: string; stdin?: string }[],
+) {
+  const fake = await withFakeGitHub(page);
+  const pdf = Object.entries(snapshot.main)
+    .filter(([p]) => p.startsWith("documentos/"))
+    .map(([, b64]) => YAML.parse(Buffer.from(b64, "base64").toString("utf-8")))
+    .find((d) => d.blob.ext === "pdf" && !d.removed && !d.duplicate_of && d.filed_name);
+  fake.externalPush(REPO, {
+    [`anotacoes/programar/${pdf.id}/aluna.json`]: JSON.stringify({
+      version: 1,
+      document: pdf.id,
+      author: "aluna",
+      updated_at: "2026-12-01T10:00:00Z",
+      pages: pages.map((p, i) => ({ id: `p${i}`, stdin: "", ...p })),
+    }),
+  });
+  await login(page, fake);
+  await page.goto(`/#/documento/${pdf.id}`);
+  await page.getByRole("button", { name: "Programar" }).click();
+  const studio = page.getByRole("dialog", { name: /^Programar:/ });
+  await expect(studio.getByRole("tab", { name: pages[0]!.title, exact: true })).toBeVisible();
+  const output = studio.getByTestId("practice-output");
+  const run = async (title: string) => {
+    await studio.getByRole("tab", { name: title, exact: true }).click();
+    await studio.getByRole("button", { name: /Executar/ }).click();
+  };
+  return { studio, output, run };
+}
+
+test("modo de programação: C e C++ compilam e correm no browser", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { studio, output, run } = await openPracticeWith(page, [
+    {
+      title: "Em C",
+      language: "c",
+      code: '#include <stdio.h>\nint main(void) {\n  int a, b;\n  printf("Dois números: ");\n  scanf("%d %d", &a, &b);\n  printf("soma = %d\\n", a + b);\n  return 0;\n}\n',
+      stdin: "20\n22\n",
+    },
+    {
+      title: "Com erro",
+      language: "c",
+      code: "int main(void) {\n  int x = ;\n  return 0;\n}\n",
+    },
+    {
+      title: "Em C++",
+      language: "cpp",
+      code: '#include <iostream>\n#include <string>\n#include <vector>\nint main() {\n  std::string nome;\n  std::cout << "Nome: ";\n  std::getline(std::cin, nome);\n  std::cout << "Olá " << nome << std::endl;\n  std::vector<int> v(2);\n  return v.at(5);\n}\n',
+      stdin: "Rui\n",
+    },
+    {
+      title: "Ciclo",
+      language: "c",
+      code: "#include <stdio.h>\nint main(void) { for (;;) {} }\n",
+    },
+  ]);
+
+  // C: a primeira vez carrega o compilador; o que o programa escreve antes do scanf aparece
+  // antes da entrada (como num terminal).
+  await run("Em C");
+  await expect(output).toContainText("Dois números: 20\n22\nsoma = 42", { timeout: 120_000 });
+  await expect(studio.getByText(/Terminou \(\d+ ms\)/)).toBeVisible();
+
+  // Erro de compilação: a mensagem do Clang, com a linha.
+  await run("Com erro");
+  await expect(output).toContainText("main.c:2:11: error: expected expression", {
+    timeout: 30_000,
+  });
+  await expect(studio.getByText("Terminou com erro")).toBeVisible();
+
+  // C++: entrada e saída, e uma excepção (que aqui termina o programa, com o tipo).
+  await run("Em C++");
+  await expect(output).toContainText("Nome: Rui\nOlá Rui", { timeout: 60_000 });
+  await expect(output).toContainText("Excepção lançada (std::out_of_range)");
+  await expect(output).toContainText("O programa terminou de forma anormal (abort).");
+
+  // Um ciclo sem fim pára-se com «Parar».
+  await run("Ciclo");
+  await expect(studio.getByText("A correr…")).toBeVisible({ timeout: 30_000 });
+  await studio.getByRole("button", { name: "Parar" }).click();
+  await expect(output).toContainText("Parado.");
+  await expect(studio.getByText("Terminou com erro")).toBeVisible();
+});
+
+// O CheerpJ vem do servidor da Leaning Technologies: só com E2E_CHEERPJ=1 (e rede).
+test("modo de programação: Java compila e corre no browser (CheerpJ)", async ({ page }) => {
+  test.skip(!process.env.E2E_CHEERPJ, "precisa de rede para o CheerpJ (E2E_CHEERPJ=1)");
+  test.setTimeout(240_000);
+  const { studio, output, run } = await openPracticeWith(page, [
+    {
+      title: "Em Java",
+      language: "java",
+      code: 'import java.util.Scanner;\n\npublic class Main {\n  public static void main(String[] args) {\n    Scanner in = new Scanner(System.in);\n    System.out.print("Nome: ");\n    String nome = in.nextLine();\n    System.out.print("Idade: ");\n    int idade = in.nextInt();\n    System.out.println("Olá " + nome + ", para o ano tens " + (idade + 1));\n    int[] v = new int[2];\n    v[idade] = 1;\n  }\n}\n',
+      stdin: "Ana\n20\n",
+    },
+    {
+      title: "Java com erro",
+      language: "java",
+      code: "public class Main {\n  public static void main(String[] args) {\n    int x = ;\n  }\n}\n",
+    },
+    {
+      title: "Java sem fim",
+      language: "java",
+      code: "public class Main {\n  public static void main(String[] args) {\n    while (true) {}\n  }\n}\n",
+    },
+  ]);
+  await expect(studio.getByRole("link", { name: "Built with CheerpJ" })).toBeVisible();
+
+  await run("Em Java");
+  await expect(output).toContainText("Nome: Ana\nIdade: 20\nOlá Ana, para o ano tens 21", {
+    timeout: 180_000,
+  });
+  await expect(output).toContainText("java.lang.ArrayIndexOutOfBoundsException");
+  await expect(output).toContainText("at Main.main");
+  await expect(output).not.toContainText("NexusExecutor");
+  await expect(output).toContainText("O programa terminou com o código 1.");
+
+  await run("Java com erro");
+  await expect(output).toContainText("Main.java:3: error: illegal start of expression", {
+    timeout: 60_000,
+  });
+  await expect(output).not.toContainText("NexusExecutor");
+
+  // O Java pára-se recarregando o executor; depois volta a correr.
+  await run("Java sem fim");
+  await expect(studio.getByText("A correr…")).toBeVisible({ timeout: 60_000 });
+  await studio.getByRole("button", { name: "Parar" }).click();
+  await expect(output).toContainText("Parado.");
+  await run("Em Java");
+  await expect(output).toContainText("Olá Ana, para o ano tens 21", { timeout: 120_000 });
+});
+
 test("modo de programação: correr, guardar ao mudar de exercício e ver as resoluções de outras pessoas", async ({
   page,
 }) => {
