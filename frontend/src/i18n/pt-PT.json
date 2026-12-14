@@ -19,8 +19,7 @@
     "search_hint": "Encontrar em todo o texto",
     "view_only": "Só ver e descarregar",
     "view_only_hint": "Este acesso não muda nada no material.",
-    "admin": "Administração",
-    "admin_hint": "Acessos e «Ver como»"
+    "admin": "Administração"
   },
   "common": {
     "loading": "A carregar…",

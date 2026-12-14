@@ -546,9 +546,9 @@
     "semantic_hash": "1f3321b55370dd25c0c1eaf7f8fa91da"
   },
   "frontend/src/components/Layout.tsx": {
-    "mtime": 1797266911.3049657,
-    "seen": 1797267302.6336737,
-    "ast_hash": "d257bc784cfdef2da4da6d8a1c823f67",
+    "mtime": 1797267708.3399448,
+    "seen": 1797267747.5336027,
+    "ast_hash": "6e24de203c769a3c504182dad5b31580",
     "semantic_hash": ""
   },
   "frontend/src/components/Markdown.tsx": {
@@ -888,9 +888,9 @@
     "semantic_hash": "81448f5e0a2891aef2e9a6f9d59f73f6"
   },
   "frontend/src/i18n/pt-PT.json": {
-    "mtime": 1797267102.538887,
-    "seen": 1797267302.6337798,
-    "ast_hash": "9c2546c31ba3d46608b1c7f276c09d7c",
+    "mtime": 1797267708.3431745,
+    "seen": 1797267747.533686,
+    "ast_hash": "6bab42bba8b11d0df9be09a1c4bf8861",
     "semantic_hash": ""
   },
   "frontend/src/lib/access.test.ts": {
@@ -1062,8 +1062,8 @@
     "semantic_hash": "3709e3aa95abf0544678f0f2d9b46702"
   },
   "frontend/tests/e2e/app.spec.ts": {
-    "mtime": 1797267321.0708125,
-    "seen": 1797267451.4538033,
+    "mtime": 1797267736.476,
+    "seen": 1797267747.533729,
     "ast_hash": "0336583d7b55ea9ebfa3d218ae553b65",
     "semantic_hash": ""
   },

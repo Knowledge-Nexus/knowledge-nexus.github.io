@@ -196,15 +196,7 @@ export function Layout(props: { children: ReactNode }) {
           {items(true)}
         </nav>
         <div className="mt-auto flex flex-col gap-3">
-          {owner && (
-            <NavItem
-              admin
-              to="/admin"
-              icon={<IconShield />}
-              label={t("nav.admin")}
-              hint={t("nav.admin_hint")}
-            />
-          )}
+          {owner && <NavItem admin to="/admin" icon={<IconShield />} label={t("nav.admin")} />}
           <NavItem to="/ajuda" icon={<IconHelp />} label={t("nav.help")} />
           <NavItem to="/definicoes" icon={<IconSettings />} label={t("nav.settings")} />
           <div className="rounded-xl border border-gold/30 bg-white/5 px-3 py-2.5 text-white/80 [&_p]:text-white/80">

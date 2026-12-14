@@ -1,7 +1,7 @@
 # Graph Report - knowledge-nexus.github.io  (2026-12-14)
 
 ## Corpus Check
-- 271 files · ~214,311 words
+- 271 files · ~214,303 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: (none) 6, .example 1, .mako 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0ee574a9`
+- Built from commit: `243f6acb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -597,7 +597,7 @@ Nodes (6): steps, id, if, name, run, uses
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `normalize()` connect `normalize` to `review.py`, `Propostas de catálogo e texto`, `Estantes, cursos e configuração`, `pathlib`, `pt-PT com grafia pré-Acordo (nunca PT-BR)`, `public.py`, `Pipeline`, `run.py`, `test_domain.py`, `Testes da classificação`, `classifier.py`, `builder.py`, `re`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Are the 59 inferred relationships involving `DataRepo` (e.g. with `Vocabularies` and `export_tree()`) actually correct?**
   _`DataRepo` has 59 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `nexus`, `UV_PROJECT_ENVIRONMENT`, `Chave de deploy com escrita para o repositório de dados` to the rest of the system?**
@@ -605,7 +605,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Testes do pipeline` be split into smaller, more focused modules?**
   _Cohesion score 0.09398782343987823 - nodes in this community are weakly interconnected._
 - **Why does `normalize()` connect `Estantes, cursos e configuração` to `LibraryPage.tsx`, `normalize`, `pt-PT com grafia pré-Acordo (nunca PT-BR)`, `queries.ts`, `DocumentQueue.tsx`, `search.ts`, `types.ts`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 31 inferred relationships involving `Pipeline` (e.g. with `BlobRef` and `BundleRef`) actually correct?**
   _`Pipeline` has 31 INFERRED edges - model-reasoned connections that need verification._
 - **Should `LibraryPage.tsx` be split into smaller, more focused modules?**
