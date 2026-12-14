@@ -8,17 +8,27 @@ import { originalName } from "./titles";
 
 /** Nome sugerido: a pasta comum dos ficheiros, ou o nome do primeiro. */
 export function suggestBundleName(docs: DocumentRow[]): string {
-  const folders = docs.map((d) =>
-    (d.source_path ?? "").replace(/!\//g, "/").split("/").slice(0, -1),
+  const first = docs[0];
+  return (
+    commonFolder(docs.map((d) => d.source_path ?? "")) ??
+    (first ? originalName(first).replace(/\.[^.]+$/, "") : "")
   );
+}
+
+/** O mesmo para um envio: a pasta comum dos caminhos, ou o nome do primeiro ficheiro. */
+export function suggestUploadBundleName(paths: string[]): string {
+  const first = paths[0]?.split("/").at(-1) ?? "";
+  return commonFolder(paths) ?? first.replace(/\.[^.]+$/, "");
+}
+
+function commonFolder(paths: string[]): string | null {
+  const folders = paths.map((p) => p.replace(/!\//g, "/").split("/").slice(0, -1));
   const common: string[] = [];
   for (let i = 0; folders.every((f) => i < f.length && f[i] === folders[0]?.[i]); i++) {
     common.push(folders[0]![i]!);
   }
   const folder = common.at(-1)?.replace(/\.(zip|rar|7z|tar|tgz)$/i, "");
-  if (folder) return folder;
-  const first = docs[0];
-  return first ? originalName(first).replace(/\.[^.]+$/, "") : "";
+  return folder || null;
 }
 
 export function newBundleId(): string {

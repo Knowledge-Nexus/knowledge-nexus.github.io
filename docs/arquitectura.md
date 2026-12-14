@@ -54,7 +54,8 @@ Porque é assim:
      determinístico com manifesto. Os formatos de `archives.keep_whole` (o `.rar`) guardam-se
      inteiros, só com a listagem dos nomes, a menos que o envio peça para os abrir
      («Extrair os ficheiros dos .rar», `.nexus-opcoes.yaml` com `open_archives: true` na pasta
-     do lote). Um arquivo com mais de `archives.max_entries` ficheiros também se guarda
+     do lote). Com `bundle: <nome>` nas mesmas opções («Enviar como conjunto»), o que o lote
+     trouxe fica num conjunto do utilizador (`Pipeline._join_upload_bundle`). Um arquivo com mais de `archives.max_entries` ficheiros também se guarda
      inteiro, em vez de dar erro;
    - **extrai** o texto por conteúdo, com cache, e grava-o em `texto/<sha>/`;
    - só no fim, e se tudo correu bem, move o original para `originais/`. Se falhar, vai
@@ -87,6 +88,24 @@ como público.
 - A consulta é construída da mesma forma em Python (`index/search.py`) e em TypeScript
   (`data/sqlite/search.ts`). O teste de contrato garante que ambos dão resultados iguais.
 - Cada resultado aponta para o documento e a página, e o PDF abre nessa página.
+
+### Modo de programação («Programar» na página do documento)
+- O enunciado (ou o ficheiro de código) ao lado de um editor CodeMirror 6 com tema escuro
+  (`features/practice/`), em páginas de exercícios com título («Exercício 1»…). Quatro vistas:
+  original e resoluções, só o original, só as resoluções pessoais e as de outras pessoas (só
+  para ver, correr e copiar).
+- O código corre no browser, num **executor isolado** (`public/runner/`): um iframe com
+  `sandbox="allow-scripts"` (origem opaca, sem acesso ao token, ao localStorage nem ao
+  IndexedDB da aplicação), com workers que se terminam em «Parar». Python com o Pyodide
+  (worker clássico; um worker de módulo feito de um blob não arranca numa origem opaca),
+  JavaScript, SQL com o sql.js (base nova em memória) e HTML num iframe dentro do executor,
+  com a consola ligada à aplicação. Java, C e C++ escrevem-se e guardam-se, mas ainda não
+  correm. O Pyodide e o sql.js vêm de `node_modules` e são copiados para `runner/` na
+  construção (`vite.config.ts`); como o executor tem origem opaca, precisam de CORS (o
+  GitHub Pages responde com `Access-Control-Allow-Origin: *`).
+- As resoluções ficam em `anotacoes/programar/<documento>/<pessoa>.json`. Antes de passar a
+  outro exercício ou de sair com alterações por guardar, a interface pergunta se as queres
+  guardar; até lá ficam num rascunho no browser.
 
 ## Classificação (heurística, explicável)
 
@@ -142,6 +161,8 @@ como público.
   ser privado sai de lá sem ficar no histórico. Não leva notas, caminhos de origem,
   histórico, revisões, propostas nem justificações. O `nexus publicar` recusa publicar no
   repositório de dados ou no da aplicação, e só faz push se o conteúdo mudou.
+- **Código dos exercícios:** corre só quando se carrega em «Executar», no executor com
+  origem opaca (ver «Modo de programação»); a CSP da aplicação só lhe dá `frame-src 'self'`.
 - **Neste repositório:** a guarda de binários impede commits de documentos.
 - **No workflow do repositório de dados:** uma guarda falha se algum commit alterar ou
   apagar ficheiros em `originais/`.

@@ -29,6 +29,7 @@ from nexus.pipeline.run import Pipeline  # noqa: E402
 from nexus.scaffold import scaffold  # noqa: E402
 
 OWNER = "aluna"
+ALSO_UNIT = "ufe/alga"
 QUERIES = ["sucessao", "Ano Letivo", "determinante", "grafo", "derivada primitiva"]
 
 
@@ -55,6 +56,14 @@ def build(out: Path) -> None:
         Pipeline(DataRepo(root)).run()
         exam = next(d for d in DataRepo(root).documents.values()
                     if d.sources and d.sources[0].path.endswith("Exame_Normal_2023-24.pdf"))
+        # O dono guardou o exame também noutra cadeira (`also_units`): aparece nas duas.
+        path = root / "documentos" / f"{exam.id}.yaml"
+        record = read_yaml(path)
+        record["classification"]["also_units"] = {
+            "value": [ALSO_UNIT], "confidence": 1.0, "method": "user",
+            "reasons": [{"code": "user.set", "params": {"login": OWNER}}]}
+        write_yaml_if_changed(path, record)
+        Pipeline(DataRepo(root)).run()
         qset = questions.propose(DataRepo(root), exam.id, {"blocks": [
             {"kind": "question", "label": label, "text": text}
             for label, text in gerar.PERGUNTAS_EXAME_NORMAL_AM1]})
@@ -71,6 +80,7 @@ def build(out: Path) -> None:
                        for q in QUERIES},
             "search_other_viewer": [[h.doc_id, h.page] for h in search.search("sucessao", "x")],
             "questions": {qset.sha256: [q.label for q in qset.questions if q.visible]},
+            "also_in": {"unit": ALSO_UNIT, "document": exam.id},
         }
         (out / "esperado.json").write_text(json.dumps(expected, indent=2), encoding="utf-8")
         _previous_schema(out)

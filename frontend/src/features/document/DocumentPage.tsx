@@ -2,7 +2,7 @@
 // «Ler» (modo de leitura em ecrã inteiro, com as tuas marcas), o original ou o texto ao lado da
 // classificação, e o resto (visibilidade, notas, conjuntos, cópias, origens).
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router";
 import { BundleEditor } from "../../components/BundleEditor";
@@ -13,20 +13,41 @@ import {
   TextPane,
 } from "../../components/DocumentViewer";
 import { FileBadge } from "../../components/FileBadge";
-import { IconBookOpen, IconDownload, IconExpand, IconTrash } from "../../components/icons";
+import {
+  IconBookOpen,
+  IconCode,
+  IconDownload,
+  IconExpand,
+  IconTrash,
+} from "../../components/icons";
 import { Badge, Button, buttonClass, Card, Empty, ErrorBox, Spinner } from "../../components/ui";
 import { DocumentVisibility, PublicBadge } from "../../components/Visibility";
 import { useApp } from "../../data/context";
 import { markCount, markedPages } from "../../lib/annotations";
 import { formatBytes } from "../../lib/files";
 import { formatWhen, useLabels } from "../../lib/labels";
+import { languageOfExt } from "../../lib/practice";
 import { lastPage } from "../../lib/reader";
 import { useRemovals } from "../../lib/removal";
 import { documentDate, documentTitle, originalName } from "../../lib/titles";
+import type { PracticeView } from "../practice/PracticeStudio";
 import { RemoveDialog, RestoreButton } from "../review/RemoveDocuments";
 import { ClassificationFields, TitleEditor } from "./DocumentFields";
 import { Reader } from "./Reader";
 import { useSavedMarks } from "./useMarks";
+
+// O modo de programação (editor, Pyodide…) só se descarrega quando se abre.
+const PracticeStudio = lazy(() =>
+  import("../practice/PracticeStudio").then((m) => ({ default: m.PracticeStudio })),
+);
+const PRACTICE_PARAM: Record<PracticeView, string> = {
+  both: "1",
+  original: "original",
+  mine: "minhas",
+  others: "outras",
+};
+const practiceView = (value: string | null): PracticeView | null =>
+  (Object.entries(PRACTICE_PARAM).find(([, v]) => v === value)?.[0] as PracticeView) ?? null;
 
 export function DocumentPage() {
   const { t } = useTranslation();
@@ -37,6 +58,7 @@ export function DocumentPage() {
   const doc = id ? meta?.document(id) : undefined;
   const page = Number(params.get("pagina") ?? 1) || 1;
   const reading = params.get("ler") === "1";
+  const practicing = practiceView(params.get("programar"));
   const setPage = (p: number, replace = false) =>
     setParams(
       (prev) => {
@@ -65,6 +87,25 @@ export function DocumentPage() {
       next.set("ler", "1");
       return next;
     });
+  /** Abre o modo de programação (ou muda de vista; o «Voltar» do browser fecha-o). */
+  const openPractice = (view: PracticeView, replace = false) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("programar", PRACTICE_PARAM[view]);
+        return next;
+      },
+      { replace },
+    );
+  const closePractice = () =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("programar");
+        return next;
+      },
+      { replace: true },
+    );
   const closeReader = () =>
     setParams(
       (prev) => {
@@ -117,6 +158,7 @@ export function DocumentPage() {
   // Removido no índice ou agora mesmo (até o índice ser actualizado).
   const removed = doc.status === "removed" || removals.hidden.has(doc.id);
   const canRead = hasOriginalView || doc.pages > 0;
+  const canPractice = canRead || languageOfExt(doc.ext) !== null;
   const resume = lastPage(doc.id);
   const pageMarks = marks.data?.file.pages ?? {};
   const totalMarks = markCount(pageMarks);
@@ -143,6 +185,17 @@ export function DocumentPage() {
           onPage={(p) => setPage(p, true)}
           onClose={closeReader}
         />
+      )}
+      {practicing && canPractice && (
+        <Suspense fallback={<Spinner />}>
+          <PracticeStudio
+            doc={doc}
+            title={title}
+            view={practicing}
+            onView={(view) => openPractice(view, true)}
+            onClose={closePractice}
+          />
+        </Suspense>
       )}
       <header className="space-y-3">
         <nav className="flex flex-wrap items-center gap-1 text-sm text-muted">
@@ -195,6 +248,18 @@ export function DocumentPage() {
                 <span className="inline-flex items-center gap-2">
                   <IconBookOpen />
                   {resume ? t("document.read_continue", { page: resume }) : t("document.read")}
+                </span>
+              </Button>
+            )}
+            {canPractice && (
+              <Button
+                variant="secondary"
+                onClick={() => openPractice("both")}
+                title={t("document.practice_hint")}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <IconCode />
+                  {t("document.practice")}
                 </span>
               </Button>
             )}

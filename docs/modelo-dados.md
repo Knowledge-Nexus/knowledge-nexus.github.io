@@ -14,6 +14,7 @@
 | Blob | `originais/` + `blob` no documento | SHA-256, tamanho, extensão, mime; único por repositório |
 | Documento | `documentos/<uuid7>.yaml` | cópia lógica por utilizador: origens, `parent` (arquivo), `kind`, visibilidade, estado + histórico, classificação por campo, revisão, nome arrumado, notas, manifesto de projecto de código |
 | Marcas de leitura | `anotacoes/<login>/<id>.json` (quem entrou com um código: `anotacoes/convidados/<nome>-<sha8>/`) | por pessoa e por documento: traços (`highlight`, `underline`, `pen`), cor, espessura e pontos em unidades da página (largura 10000), página a página; nunca alteram o original; no material público ficam só no browser |
+| Resoluções (modo de programação) | `anotacoes/programar/<id>/<pessoa>.json` (`<pessoa>`: o login do dono, `convidado-<nome>-<sha8>` ou `conta-<id>`) | por pessoa e por documento: páginas com título («Exercício 1»…), linguagem, código e entrada do programa; o nome de quem as fez (`author`). Quem tem acesso vê as dos outros («Ver resoluções de outras pessoas»); quem só pode ver guarda-as no browser ou na conta |
 | Extracção | `texto/<sha>/meta.json` | por conteúdo: extractor e versão, páginas (método, confiança OCR, `needs_ai_transcription`, rótulo), simhash |
 | Proposta de catálogo | `revisao/propostas/*.yaml` | tipo, estado, dados, evidências (documento, página, excerto) |
 | Proveniência | `nexus.domain.provenance` | `SourceRef {sha256, page, document}` + `Generated {by, at, model, sources}` |
@@ -31,7 +32,10 @@
   é escolhido pelo pipeline; os outros herdam dele os campos de classificação que não são
   do utilizador e ficam arrumados como `<principal>/<nome original>`. "Separar" grava
   `bundle_dismissed: true` (formato 4). "Tornar principal" grava `bundle.lead_choice`, que
-  manda sobre a escolha do motor (formato 5).
+  manda sobre a escolha do motor (formato 5). «Enviar como conjunto» (Depositar) grava
+  `bundle: <nome>` nas opções do lote (`.nexus-opcoes.yaml`): o motor junta o que o lote
+  trouxe num conjunto `method: user` com o id `envio-<sha12 de dono+lote>`, o mesmo em todas
+  as execuções (o lote pode ser recebido aos bocados).
 
 **Removidos** (caixote do lixo em «A rever», formato 6): `removed: {at, by}` no registo do
 documento. O motor deixa-o como está (não o classifica nem arruma, não entra em conjuntos)
@@ -43,7 +47,14 @@ mesmo ficheiro outra vez também o traz de volta.
 
 **Nome dado pelo dono:** `classification.title` (`method: user`, lápis no título do
 documento). Nas listas substitui o título calculado e, fora das avaliações, entra no nome
-arrumado no lugar do nome original. O motor nunca o define. Um campo gravado como "sem
+arrumado no lugar do nome original. O motor nunca o define.
+
+**Noutras cadeiras:** `classification.also_units` (`method: user`, lista de chaves; «Guardar
+também noutra cadeira» em «A rever» e «Também em» na página do documento). O documento fica
+arrumado na cadeira principal (`unit`) e aparece também nas outras (biblioteca e contagens:
+`json_each` sobre a coluna `classification`, sem mudar o esquema); a visibilidade segue a da
+principal. O motor nunca o define, guarda-o ao reclassificar e passa-o aos ficheiros do
+mesmo conjunto. Um campo gravado como "sem
 valor" fica `{value: null, method: user}`: o motor não o volta a preencher.
 
 **Regras de partilha e visibilidade:**

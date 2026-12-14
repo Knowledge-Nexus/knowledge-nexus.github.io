@@ -56,6 +56,7 @@ from nexus.pipeline.bundles import (
     inherit,
     member_name,
     project_folders,
+    upload_bundle_id,
 )
 from nexus.pipeline.classify.classifier import CLASSIFIER_VERSION, Classifier, material_folder
 from nexus.pipeline.classify.proposals import (
@@ -358,6 +359,8 @@ class Pipeline:
                 self._intake_code_project(item, staging)
             else:
                 self._intake_file(item, staging)
+            if item.bundle:
+                self._join_upload_bundle(staging, item)
             self._apply(staging)
         except (MissingToolError, ArchiveToolMissing, PartsIncomplete,
                 StorageUnavailable) as exc:
@@ -368,6 +371,23 @@ class Pipeline:
         except Exception as exc:
             log.exception("falhou %s", item.label)
             self._fail(item, exc)
+
+    def _join_upload_bundle(self, staging: _Staging, item: DepositItem) -> None:
+        """«Enviar como conjunto»: o que este item trouxe entra no conjunto do lote, como se o
+        dono o tivesse juntado na interface (`method: user`; o motor nunca o desfaz). Um
+        documento que já está noutro conjunto teu fica onde está; o arquivo em si não entra
+        (entram os ficheiros que tinha)."""
+        assert item.bundle
+        ref = BundleRef(id=upload_bundle_id(item.login, item.batch), name=item.bundle,
+                        method=METHOD_USER)
+        for doc in staging.docs.values():
+            if doc.kind is DocumentKind.ARCHIVE or doc.owner != item.login:
+                continue
+            if doc.bundle is not None and (doc.bundle.id == ref.id
+                                           or doc.bundle.method != METHOD_HEURISTIC):
+                continue
+            doc.bundle = ref.model_copy()
+            doc.bundle_dismissed = False
 
     def _via(self, item: DepositItem) -> str:
         return "upload" if item.batch and GENERATED_BATCH_RE.match(item.batch) else "git"

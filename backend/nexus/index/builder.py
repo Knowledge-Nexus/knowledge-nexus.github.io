@@ -188,6 +188,9 @@ def build_indices(repo: DataRepo, out: Path, built_from: str | None = None,
     if public:
         used = {str(d.classification.value("unit")) for d in documents
                 if d.classification.value("unit")}
+        # As outras cadeiras onde o documento também aparece também entram.
+        used |= {str(key) for d in documents
+                 for key in (d.classification.value("also_units") or [])}
         units = {k: u for k, u in units.items() if k in used}
         courses = {k: c for k, c in courses.items()
                    if any(k in used for k in c.unit_keys())}

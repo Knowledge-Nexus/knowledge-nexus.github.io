@@ -350,6 +350,20 @@ describe("ficheiros que deram erro e arquivos .rar", () => {
     ).toBeUndefined();
   });
 
+  it("«Enviar como conjunto» grava o nome do conjunto nas opções do lote", async () => {
+    const { fake, source } = setup();
+    const entries = ["ex1.py", "ex2.py"].map((name, i) => ({
+      relativePath: name,
+      sha256: String(i).repeat(64),
+      bytes: new Uint8Array([i]),
+    }));
+    await source.upload(entries, "20261122T100200Z-abcd", undefined, {
+      bundle: "  Ficha 3: resoluções ",
+    });
+    const options = fake.text(REPO, "deposito/aluna/20261122T100200Z-abcd/.nexus-opcoes.yaml");
+    expect(YAML.parse(options!)).toEqual({ bundle: "Ficha 3: resoluções" });
+  });
+
   it("os formatos guardados inteiros são os das predefinições do motor", async () => {
     const { readFileSync } = await import("node:fs");
     const { KEEP_WHOLE_EXTS } = await import("../lib/processing");

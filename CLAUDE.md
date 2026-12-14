@@ -90,7 +90,8 @@ convenções ou comandos.
   D1). Níveis (`worker/src/ranks.js` e `frontend/src/lib/ranks.ts`, cada um com tudo o do
   anterior): `none` (à espera), `viewer` Observador (sem descarregar: sem botões e com marca
   de água, `components/Watermark.tsx`), `reader` Leitor, `contributor` Colaborador (só
-  `deposito/<dono>/`), `organizer` Organizador (sem `utilizadores/` nem linhas `visibility:`
+  `deposito/<dono>/` e as próprias resoluções, `anotacoes/programar/<doc>/conta-<id>.json`,
+  `ownPractice`), `organizer` Organizador (sem `utilizadores/` nem linhas `visibility:`
   nos documentos), `editor` Editor, `manager` Gestor (o mesmo no repositório e ainda gere as
   contas pelas rotas `/contas/admin/*` com a sessão: até Editor, sem os códigos de acesso, sem
   dar Gestor nem mexer noutros Gestores, `managerLimits`); com `status` e prazo (`until`);
@@ -302,6 +303,24 @@ Dependências de sistema (Ubuntu/WSL2):
     até gravar; no material público, só no browser. Coordenadas da página sem a rotação do
     leitor (largura `PAGE_UNITS`), por isso seguem o zoom e a rotação. Cores
     `--color-mark-*` (`@theme static`, porque se usam em `var()` no SVG).
+  - **Modo de programação** («Programar», ao lado de «Ler»; `features/practice/`,
+    `lib/practice.ts`, `?programar=1|original|minhas|outras`, num portal no `<body>`): o
+    enunciado (PDF ou texto) e um editor (CodeMirror 6, `CodeEditor.tsx`) com vários
+    exercícios, cada um com título («Exercício N» por defeito, lápis ou duplo clique) e
+    linguagem. Quatro vistas: «Original e resoluções», «Ver apenas original», «Ver apenas
+    resoluções pessoais» e «Ver resoluções de outras pessoas» (só leitura, «De quem», «Copiar
+    para as minhas resoluções»). Antes de mudar de exercício, apagar ou sair com alterações,
+    pergunta se quer guardar (rascunho no localStorage até lá). Correr: Python, JavaScript,
+    HTML e SQL, num iframe `sandbox="allow-scripts allow-modals"` sem a origem do site
+    (`public/runner/`, `useRunner.ts`; Python com Pyodide e SQL com sql.js, em workers
+    clássicos criados de um blob, porque os workers módulo falham numa origem opaca); Java, C
+    e C++ só se editam e guardam. O Pyodide e o sql.js são copiados para `runner/pyodide/` e
+    `runner/sqljs/` no build pelo plugin `nexus-runtime-files` (`vite.config.ts`; no dev, um
+    middleware serve-os com CORS). Gravação: `anotacoes/programar/<doc>/<quem>.json` (o login
+    do dono, `convidado-<nome>` ou `conta-<id>`), um commit «resoluções: <doc>»; contas
+    Observador e Leitor na D1 (`marks`, chave `programar.<doc>`), convidados só de leitura e
+    material público no localStorage (`savesPracticeLocally`). As resoluções de outras pessoas
+    vêm da listagem da pasta (`GitHubClient.listDir`).
   - PDFs (`components/pdf.ts`, `usePdf`): um só `PDFDocumentProxy` por documento (página e
     leitor), fechado quando sai da cache. Acima de 4 MB, se o armazenamento aceitar pedidos
     parciais (`DataSource.binaryRange`: Worker do R2 ou GitHub Pages), abre por partes
@@ -324,6 +343,13 @@ Dependências de sistema (Ubuntu/WSL2):
     aviso leva a «Em falta no catálogo» (`CatalogTab.tsx`: tabelas por instituições, cursos,
     cadeiras, com «À espera»: os documentos com `review.unit_proposed`). Em ecrãs médios, a
     classificação fica por cima do documento; no telemóvel, tudo em coluna.
+  - **Um documento em mais de uma cadeira** (`classification.also_units`, lista de chaves
+    `<inst>/<cadeira>` com `method: user`; `lib/alsoUnits.ts`, `components/AlsoUnitsPicker.tsx`):
+    o interruptor «Guardar também noutra cadeira» em «A rever», por baixo da cadeira, e a linha
+    «Também em» na página do documento. Fica arrumado na cadeira principal e aparece também nas
+    outras (`documents()` e `unitStats` com `json_each`, sem mudar o esquema). O motor não lhe
+    mexe (não está em `CLASSIFICATION_FIELDS` do Python), os ficheiros do conjunto herdam-no e o
+    material público publica as cadeiras de `also_units`.
   - **Listas «Cadeira» agrupadas pelo curso** (`lib/unitGroups.ts`, `Labels.unitGroups`,
     `components/UnitOptions.tsx`, `<optgroup>`): em «A rever», na revisão em conjunto, na
     página do documento e na pesquisa. Os cursos sem o grau, pelo nome; uma cadeira de dois
@@ -337,7 +363,10 @@ Dependências de sistema (Ubuntu/WSL2):
   - Depositar (`features/upload/UploadPage.tsx`): as cópias (mesmo SHA-256, qualquer nome)
     são detectadas logo ao escolher os ficheiros, repetidas na selecção ou já na biblioteca
     do utilizador (`ownedSha`), e não são enviadas (opção "Enviar também as cópias" envia só
-    a referência).
+    a referência). «Enviar como conjunto» (2 ficheiros ou mais) pede um nome (sugerido pela
+    pasta comum, `suggestUploadBundleName`) e grava `bundle: <nome>` no `.nexus-opcoes.yaml`
+    do lote: o motor junta tudo num conjunto do utilizador (`Pipeline._join_upload_bundle`,
+    id `upload_bundle_id(login, lote)`), arrumado sozinho ou em «A rever».
   - Cursos de cada cadeira: "Editar cursos" na cadeira ou "Organizar por curso" na
     Biblioteca (`features/library/UnitCourses.tsx`); grava um pedido de catálogo com a
     lista completa das cadeiras de cada curso alterado (o motor só escreve os campos que
@@ -398,7 +427,9 @@ Dependências de sistema (Ubuntu/WSL2):
   (`lib/bundles.ts`, `components/BundleEditor.tsx`; editar torna o conjunto `method: user`). O principal é
   o que escolheste (`bundle.lead_choice`, "Tornar principal") ou, sem escolha, o do pipeline; os outros herdam dele a classificação (só campos heurísticos,
   razão `bundle.inherited`) e ficam arrumados como `<principal sem extensão>/<nome original>`.
-  "Separar" grava `bundle_dismissed: true`.
+  "Separar" grava `bundle_dismissed: true`. Um lote enviado com «Enviar como conjunto» fica num
+  conjunto `method: user` desde a entrada (os arquivos não entram, nem o que já esteja noutro
+  conjunto do utilizador).
 - **Organização da origem** (`pipeline/layout.py`): em `<inst>/<AAAA_AAAA>/<Nº Semestre>/<cadeira>/…`
   a pasta do ano dá o ano lectivo e a seguinte ao semestre a cadeira (sinal `layout`, forte;
   se a cadeira não existir, proposta). O que está numa subpasta ou arquivo dentro da cadeira

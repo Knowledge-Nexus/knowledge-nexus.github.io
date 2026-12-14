@@ -8,6 +8,12 @@ import {
   readLocalAnnotations,
   writeLocalAnnotations,
 } from "../lib/annotations";
+import {
+  type OtherPractice,
+  type PracticeFile,
+  readLocalPractice,
+  writeLocalPractice,
+} from "../lib/practice";
 import { getCached, putCached } from "./cache";
 import type { WorkflowRun } from "./github/client";
 import type { RepoRef } from "./github/commit";
@@ -97,6 +103,24 @@ export class PublicDataSource implements DataSource {
 
   async annotations(docId: string): Promise<AnnotationFile | null> {
     return readLocalAnnotations(this.annotationsKey(docId));
+  }
+
+  readonly savesPracticeLocally = true;
+
+  /** No material público, as resoluções ficam só neste browser. */
+  async practice(docId: string): Promise<PracticeFile | null> {
+    return readLocalPractice(`nexus.programar.publico.${this.base}.${docId}`);
+  }
+
+  async savePractice(file: PracticeFile): Promise<void> {
+    writeLocalPractice(`nexus.programar.publico.${this.base}.${file.document}`, {
+      ...file,
+      updated_at: new Date().toISOString(),
+    });
+  }
+
+  async otherPractice(): Promise<OtherPractice[]> {
+    return [];
   }
 
   async saveAnnotations(file: AnnotationFile): Promise<void> {

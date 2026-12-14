@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { gunzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
+import { alsoUnitsOf } from "../../lib/alsoUnits";
 import { normalize } from "../../lib/normalize";
 import { ReadonlyDb } from "./db";
 import { MetaIndex, MIN_SCHEMA_VERSION, SUPPORTED_SCHEMA_VERSION } from "./queries";
@@ -32,6 +33,7 @@ describe.skipIf(!hasIndex)("índice de contrato", () => {
         search: Record<string, [string, number][]>;
         search_other_viewer: [string, number][];
         questions: Record<string, string[]>;
+        also_in: { unit: string; document: string };
       })
     : null;
 
@@ -102,7 +104,13 @@ describe.skipIf(!hasIndex)("índice de contrato", () => {
     expect(recent.map((d) => d.id).sort()).toEqual(owned.map((d) => d.id).sort());
     const stats = meta.unitStats(expected!.owner);
     const withUnit = owned.filter((d) => d.unit);
-    expect([...stats.values()].reduce((n, s) => n + s.total, 0)).toBe(withUnit.length);
+    // Um documento guardado também noutra cadeira conta nas duas.
+    const extra = owned.reduce((n, d) => n + alsoUnitsOf(d.classification).length, 0);
+    expect(extra).toBeGreaterThan(0);
+    expect([...stats.values()].reduce((n, s) => n + s.total, 0)).toBe(withUnit.length + extra);
+    const also = expected!.also_in;
+    expect(meta.documents({ unit: also.unit }).map((d) => d.id)).toContain(also.document);
+    expect(meta.document(also.document)?.unit).not.toBe(also.unit);
     for (const s of stats.values()) expect(s.filed).toBeLessThanOrEqual(s.total);
     const counts = meta.counts(expected!.owner);
     expect(counts.review).toBe(expected!.review.length);

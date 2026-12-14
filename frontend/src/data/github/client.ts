@@ -152,6 +152,25 @@ export class GitHubClient {
     return new Uint8Array(await response.arrayBuffer());
   }
 
+  /** Os ficheiros de uma pasta (só o primeiro nível); pasta que não existe: nenhum. */
+  async listDir(
+    owner: string,
+    name: string,
+    path: string,
+    ref: string,
+  ): Promise<{ name: string; path: string; type: string }[]> {
+    try {
+      const entries = await this.json<unknown>(
+        "GET",
+        `/repos/${owner}/${name}/contents/${encodePath(path)}?ref=${encodeURIComponent(ref)}`,
+      );
+      return Array.isArray(entries) ? entries : [];
+    } catch (error) {
+      if (error instanceof GitHubError && error.status === 404) return [];
+      throw error;
+    }
+  }
+
   async rawText(owner: string, name: string, path: string, ref: string): Promise<string> {
     return new TextDecoder().decode(await this.raw(owner, name, path, ref));
   }

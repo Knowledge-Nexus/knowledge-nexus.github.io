@@ -104,6 +104,10 @@ class Classification(Record):
     # Nome dado pelo dono na interface (lápis no título): substitui o título calculado nas
     # listas e, fora das avaliações, o nome original no nome arrumado. O motor nunca o define.
     title: FieldValue | None = None
+    # Outras cadeiras onde o documento também aparece (lista de chaves), além de `unit`: o
+    # dono escolhe-as na interface ("Guardar também noutra cadeira"); o motor nunca as define.
+    # O documento fica arrumado na cadeira principal; a visibilidade segue a dela.
+    also_units: FieldValue | None = None
 
     def value(self, name: str) -> Any:
         field: FieldValue | None = getattr(self, name)

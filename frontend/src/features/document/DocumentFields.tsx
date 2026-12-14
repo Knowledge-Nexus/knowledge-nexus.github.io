@@ -5,10 +5,12 @@
 
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AlsoUnitsPicker } from "../../components/AlsoUnitsPicker";
 import { UnitOptions } from "../../components/UnitOptions";
 import { Button, ConfidenceBadge, EditButton, ErrorBox, ReasonList } from "../../components/ui";
 import { useApp } from "../../data/context";
 import type { ClassificationField, DocumentRow } from "../../data/types";
+import { alsoUnitsOf, writeAlsoUnits } from "../../lib/alsoUnits";
 import { academicYears, FIELD_VOCAB, type Labels } from "../../lib/labels";
 import { filterGroups } from "../../lib/unitGroups";
 
@@ -76,6 +78,101 @@ export function useFieldSaver(doc: DocumentRow) {
     }
   }
   return { save, busy, error };
+}
+
+/**
+ * «Também em»: as outras cadeiras onde o documento aparece (além da principal). O lápis abre o
+ * interruptor «Guardar também noutra cadeira» com as listas.
+ */
+function AlsoUnitsRow(props: {
+  doc: DocumentRow;
+  labels: Labels;
+  canEdit: boolean;
+  primary: string | null | undefined;
+}) {
+  const { t } = useTranslation();
+  const { source, login, notifyCommit } = useApp();
+  const { doc, labels } = props;
+  const original = alsoUnitsOf(doc.classification);
+  const [saved, setSaved] = useState<string[] | null>(null);
+  const current = saved ?? original;
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState<string[]>(current);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  if (!props.canEdit && current.length === 0) return null;
+  const pending = saved !== null && saved.join() !== original.join();
+
+  async function submit() {
+    const keys = value.filter((k) => k && k !== props.primary);
+    setBusy(true);
+    setError(null);
+    try {
+      await source.patchDocument(
+        doc.id,
+        (record) => writeAlsoUnits(record, keys, props.primary, login),
+        `documento: also_units de ${doc.display_name}`,
+      );
+      notifyCommit();
+      setSaved(keys);
+      setEditing(false);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="group">
+      <dt className="flex items-center justify-between gap-2 text-xs text-muted">
+        <span>{t("fields.also_units")}</span>
+        {pending && <span className="text-pen">{t("edit.pending")}</span>}
+      </dt>
+      <dd className="flex items-center justify-between gap-2">
+        <span className={current.length ? "font-medium" : "text-muted"}>
+          {labels.value("also_units", current)}
+        </span>
+        {props.canEdit && !editing && (
+          <EditButton
+            label={t("edit.field", { field: t("fields.also_units") })}
+            onClick={() => {
+              setValue(current.length ? current : [""]);
+              setEditing(true);
+            }}
+            className="opacity-70 group-hover:opacity-100"
+          />
+        )}
+      </dd>
+      {editing && (
+        <form
+          className="mt-1 space-y-2 rounded-xl border border-pen/30 bg-pen-soft/40 p-2"
+          aria-label={t("edit.field", { field: t("fields.also_units") })}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <AlsoUnitsPicker
+            value={value}
+            onChange={setValue}
+            primary={props.primary}
+            groups={labels.unitGroups}
+            label={labels.unit}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={busy}>
+              {busy ? t("common.saving") : t("common.save")}
+            </Button>
+            <Button variant="ghost" disabled={busy} onClick={() => setEditing(false)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+          {error ? <ErrorBox error={error} /> : null}
+        </form>
+      )}
+    </div>
+  );
 }
 
 /** O nome do documento, com lápis para lhe dar outro (ou voltar ao automático). `compact`:
@@ -368,7 +465,7 @@ export function ClassificationFields(props: {
   const unit = labels.units.find((u) => u.key === unitKey);
   const institution = meta?.institutions().find((i) => i.slug === unit?.institution);
 
-  const rows: RowField[] = ["unit", "institution", "document_type", "academic_year"];
+  const rows: RowField[] = ["unit", "institution", "also_units", "document_type", "academic_year"];
   if (isAssessment || currentValue("assessment_type"))
     rows.push("assessment_type", "assessment_number", "exam_season", "date", "variant");
   rows.push("role");
@@ -378,6 +475,10 @@ export function ClassificationFields(props: {
   return (
     <dl className="space-y-3 text-sm">
       {rows.map((row) => {
+        if (row === "also_units")
+          return (
+            <AlsoUnitsRow key={row} doc={doc} labels={labels} canEdit={canEdit} primary={unitKey} />
+          );
         const field: ClassificationField = row === "institution" ? "unit" : row;
         const value = currentValue(field);
         const empty = value === null || value === undefined || value === "";

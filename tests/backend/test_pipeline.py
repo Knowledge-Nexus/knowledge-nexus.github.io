@@ -478,6 +478,37 @@ def test_user_bundle_is_kept_and_named(catalog_root: Path) -> None:
     assert notes.filed_name and notes.filed_name.endswith("/notas.txt")
 
 
+def test_upload_as_bundle_joins_the_batch(catalog_root: Path) -> None:
+    """«Enviar como conjunto»: os ficheiros do lote ficam num conjunto teu, mesmo que o motor
+    os receba aos bocados, e o código é arrumado com o enunciado."""
+    from nexus.pipeline.bundles import upload_bundle_id
+
+    batch = "20251001T100000Z-abcd"
+    gerar.pdf_nativo(deposit(catalog_root, "Exame_Recurso_2023-24.pdf"), gerar.EXAME_AM1)
+    deposit(catalog_root, "ex1.py").write_text("print(sum(range(10)))\n")
+    deposit(catalog_root, "ex2.py").write_text("for i in range(3):\n    print(i * i)\n")
+    deposit(catalog_root, ".nexus-opcoes.yaml").write_text("bundle: 'Exame  e resoluções'\n")
+    Pipeline(DataRepo(catalog_root), max_items=1).run()
+    Pipeline(DataRepo(catalog_root)).run()
+    assert not (catalog_root / "deposito" / OWNER / batch).exists(), "as opções saem com o lote"
+    docs = {d.sources[0].path: d for d in DataRepo(catalog_root).documents.values()}
+    exam = docs["Exame_Recurso_2023-24.pdf"]
+    assert exam.bundle is not None and exam.bundle.method == "user"
+    assert exam.bundle.id == upload_bundle_id(OWNER, batch)
+    assert exam.bundle.name == "Exame e resoluções" and exam.bundle.lead == exam.id
+    assert exam.status is Status.FILED, (exam.review, exam.classification)
+    for name in ("ex1.py", "ex2.py"):
+        code = docs[name]
+        assert code.bundle == exam.bundle
+        assert code.classification.value("unit") == "ufe/am1"
+        assert code.filed_name == exam.filed_name.rsplit(".", 1)[0] + "/" + name
+
+    before = {p.name: p.read_text() for p in (catalog_root / "documentos").glob("*.yaml")}
+    Pipeline(DataRepo(catalog_root)).run()
+    after = {p.name: p.read_text() for p in (catalog_root / "documentos").glob("*.yaml")}
+    assert before == after
+
+
 def test_user_chooses_the_bundle_lead(catalog_root: Path) -> None:
     gerar.pdf_nativo(deposit(catalog_root, "Trabalho/Exame_Recurso_2023-24.pdf"), gerar.EXAME_AM1)
     deposit(catalog_root, "Trabalho/resolucao.py").write_text("print(1 + 2)\n" * 5)
@@ -1002,3 +1033,37 @@ def test_rar_is_kept_whole_unless_the_upload_asks_to_open_it(catalog_root: Path)
     assert not report.errors
     assert sorted(d["kind"] for d in docs(catalog_root)) == ["archive"] * 3 + ["file"] * 2
     assert not options.exists() and not options.parent.exists()
+
+
+def test_document_also_in_another_unit(catalog_root: Path, tmp_path: Path) -> None:
+    """«Guardar também noutra cadeira»: a escolha do dono fica, os ficheiros do conjunto
+    herdam-na e o índice permite encontrá-lo pelas duas cadeiras."""
+    import sqlite3
+
+    from nexus.domain.documents import FieldValue
+
+    gerar.pdf_nativo(deposit(catalog_root, "Trabalho/Exame_Recurso_2023-24.pdf"), gerar.EXAME_AM1)
+    deposit(catalog_root, "Trabalho/resolucao.py").write_text("print(1 + 2)\n" * 5)
+    Pipeline(DataRepo(catalog_root)).run()
+    repo = DataRepo(catalog_root)
+    docs = {d.sources[0].path: d for d in repo.documents.values()}
+    exam, code = docs["Trabalho/Exame_Recurso_2023-24.pdf"], docs["Trabalho/resolucao.py"]
+    assert exam.bundle and exam.bundle.lead == exam.id
+    exam.classification.also_units = FieldValue(value=["ufe/fg"], confidence=1.0, method="user")
+    repo.save_document(exam)
+    Pipeline(DataRepo(catalog_root), reclassify_all=True).run()
+    after = {d.id: d for d in DataRepo(catalog_root).documents.values()}
+    assert after[exam.id].classification.value("also_units") == ["ufe/fg"]
+    assert after[exam.id].classification.value("unit") == "ufe/am1"
+    assert after[code.id].classification.value("also_units") == ["ufe/fg"]
+
+    before = {p.name: p.read_text() for p in (catalog_root / "documentos").glob("*.yaml")}
+    Pipeline(DataRepo(catalog_root)).run()
+    assert before == {p.name: p.read_text() for p in (catalog_root / "documentos").glob("*.yaml")}
+
+    build_indices(DataRepo(catalog_root), tmp_path)
+    con = sqlite3.connect(tmp_path / "meta.db")
+    found = {row[0] for row in con.execute(
+        "SELECT id FROM documents WHERE unit = :u OR EXISTS (SELECT 1 FROM "
+        "json_each(classification, '$.also_units.value') WHERE value = :u)", {"u": "ufe/fg"})}
+    assert {exam.id, code.id} <= found

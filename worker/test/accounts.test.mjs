@@ -339,6 +339,15 @@ test("cada nível só grava o que lhe cabe (o Worker verifica cada commit)", asy
   await expect([file("deposito/aluna/lote-1/exame.pdf")], 200);
   await expect([file("deposito/aluna/lote-1/a.pdf"), file("documentos/x.yaml")], 403, "fora_do_teu_nivel");
   await expect([file("deposito/outra/lote/a.pdf")], 403, "fora_do_teu_nivel");
+  // As próprias resoluções do modo de programação; nunca as de outra pessoa.
+  await expect([file(`anotacoes/programar/doc-1/conta-${data.user.id}.json`)], 200);
+  await expect([file("anotacoes/programar/doc-1/aluna.json")], 403, "fora_do_teu_nivel");
+  await expect([file("anotacoes/programar/doc-1/conta-u_outra.json")], 403, "fora_do_teu_nivel");
+  await expect(
+    [file(`anotacoes/programar/a/b/conta-${data.user.id}.json`)],
+    403,
+    "fora_do_teu_nivel",
+  );
   const put = await call("PUT", `/gh/repos/${REPO}/contents/catalogo/x.yaml`, {
     token,
     body: { message: "x", content: "" },

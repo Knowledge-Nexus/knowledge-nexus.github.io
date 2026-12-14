@@ -199,6 +199,11 @@ test("biblioteca, documento, pesquisa e revisão", async ({ page }) => {
     unitSelect.locator('optgroup[label="Engenharia Informática"] option[value="ufe/fg"]'),
   ).toHaveCount(1);
   await unitSelect.selectOption("ufe/fg");
+  // Guardar também noutra cadeira: a lista não oferece a principal.
+  await page.getByRole("switch", { name: "Guardar também noutra cadeira" }).click();
+  const alsoSelect = page.getByLabel("Outra cadeira (1)");
+  await expect(alsoSelect.locator('option[value="ufe/fg"]')).toHaveCount(0);
+  await alsoSelect.selectOption("ufe/alga");
   await page.getByLabel("Tipo", { exact: true }).selectOption("fichas-exercicios");
   await page.getByRole("button", { name: "Confirmar e arrumar" }).click();
   await expect(page.getByText("Correcção enviada.")).toBeVisible();
@@ -209,6 +214,7 @@ test("biblioteca, documento, pesquisa e revisão", async ({ page }) => {
   const path = commit.paths[0]!;
   const record = YAML.parse(fake.text(REPO, path)!);
   expect(record.classification.unit).toMatchObject({ value: "ufe/fg", method: "user" });
+  expect(record.classification.also_units).toMatchObject({ value: ["ufe/alga"], method: "user" });
   expect(record.review.status).toBe("resolved");
   expect(errors).toEqual([]);
 });
@@ -251,6 +257,22 @@ test("depositar ficheiros cria um único commit no depósito", async ({ page }) 
     ".nexus-opcoes.yaml",
     "Diagramas_ER.rar",
   ]);
+
+  // «Enviar como conjunto»: o nome sugerido é a pasta comum; vai nas opções do lote.
+  await page.getByTestId("pick-files").setInputFiles([
+    { name: "ficha3.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 ficha") },
+    { name: "ex1.py", mimeType: "text/x-python", buffer: Buffer.from("print(1)\n") },
+    { name: "ex2.py", mimeType: "text/x-python", buffer: Buffer.from("print(2)\n") },
+  ]);
+  await page.getByRole("button", { name: "Enviar como conjunto" }).click();
+  await expect(page.getByLabel("Nome do conjunto")).toHaveValue("ficha3");
+  await page.getByLabel("Nome do conjunto").fill("Ficha 3 e resoluções");
+  await page.getByRole("button", { name: "Enviar 3 ficheiro(s) num conjunto" }).click();
+  await expect(page.getByText(/Enviado\./)).toBeVisible();
+  const asBundle = fake.repos.get(REPO)!.commits.at(-1)!;
+  const optionsPath = asBundle.paths.find((p) => p.endsWith("/.nexus-opcoes.yaml"))!;
+  expect(YAML.parse(fake.text(REPO, optionsPath)!)).toEqual({ bundle: "Ficha 3 e resoluções" });
+  expect(asBundle.paths).toHaveLength(4);
 });
 
 test("escolher a visibilidade de uma cadeira e de um documento", async ({ page }) => {
@@ -969,6 +991,8 @@ test("modo de leitura: as marcas são só de quem as faz e o original fica igual
 async function dragInside(page: Page, area: Locator) {
   const scroll = () => area.evaluate((el) => [el.scrollLeft, el.scrollTop]);
   const before = await scroll();
+  // O centro da área tem de estar no ecrã (o cabeçalho do documento pode ocupar duas linhas).
+  await area.evaluate((el) => el.scrollIntoView({ block: "center" }));
   const box = (await area.boundingBox())!;
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
@@ -1617,4 +1641,92 @@ test("«A rever»: filtros, teclado e passar logo ao documento seguinte", async 
   const record = YAML.parse(fake.text(REPO, commit.paths[0]!)!);
   expect(record.review.status).toBe("resolved");
   expect(record.classification.unit.method).toBe("user");
+});
+
+test("modo de programação: correr, guardar ao mudar de exercício e ver as resoluções de outras pessoas", async ({
+  page,
+}) => {
+  const fake = await withFakeGitHub(page);
+  const pdf = Object.entries(snapshot.main)
+    .filter(([p]) => p.startsWith("documentos/"))
+    .map(([, b64]) => YAML.parse(Buffer.from(b64, "base64").toString("utf-8")))
+    .find((d) => d.blob.ext === "pdf" && !d.removed && !d.duplicate_of && d.filed_name);
+  // Outra pessoa (um código de acesso) já guardou uma resolução em JavaScript.
+  fake.externalPush(REPO, {
+    [`anotacoes/programar/${pdf.id}/convidado-ana-12345678.json`]: JSON.stringify({
+      version: 1,
+      document: pdf.id,
+      author: "Ana",
+      updated_at: "2026-12-01T10:00:00Z",
+      pages: [
+        {
+          id: "a1",
+          title: "Exercício 1",
+          language: "javascript",
+          // O executor tem origem opaca: não chega ao armazenamento da aplicação.
+          code: 'try { indexedDB.open("x"); console.log("sem isolamento"); } catch { console.log("isolado"); }',
+        },
+      ],
+    }),
+  });
+  await login(page, fake);
+  await page.goto(`/#/documento/${pdf.id}`);
+  await page.getByRole("button", { name: "Programar" }).click();
+  const studio = page.getByRole("dialog", { name: /^Programar:/ });
+  await expect(studio.getByRole("tab", { name: "Exercício 1" })).toBeVisible();
+  await expect(studio.locator("canvas").first()).toBeVisible();
+
+  // Python no browser (Pyodide), com o que o programa lê na «Entrada».
+  await studio.locator(".cm-content").click();
+  await page.keyboard.type('nome = input("Nome: ")');
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("print('Olá', nome, sum(range(5)))");
+  await studio.getByRole("button", { name: "Entrada" }).click();
+  await studio.getByLabel(/O que o programa lê/).fill("Rui\n");
+  await studio.getByRole("button", { name: /Executar/ }).click();
+  const output = studio.getByTestId("practice-output");
+  await expect(output).toContainText("Nome: Rui", { timeout: 60_000 });
+  await expect(output).toContainText("Olá Rui 10");
+
+  // Passar a outro exercício com este por guardar: pergunta primeiro.
+  await studio.getByRole("button", { name: "+ Exercício" }).click();
+  const ask = page.getByRole("dialog", { name: "Guardar os teus exercícios?" });
+  await expect(ask).toBeVisible();
+  await ask.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(studio.getByRole("tab", { name: "Exercício 2", selected: true })).toBeVisible();
+  const path = `anotacoes/programar/${pdf.id}/aluna.json`;
+  await expect.poll(() => fake.text(REPO, path)).toBeTruthy();
+  const saved = JSON.parse(fake.text(REPO, path)!);
+  expect(saved.pages.map((p: { title: string }) => p.title)).toEqual([
+    "Exercício 1",
+    "Exercício 2",
+  ]);
+  expect(saved.pages[0]).toMatchObject({ language: "python", stdin: "Rui\n" });
+  expect(saved.pages[0].code).toContain("print('Olá', nome, sum(range(5)))");
+
+  // As resoluções de outras pessoas: só para ver e correr.
+  await studio.getByRole("button", { name: "Ver resoluções de outras pessoas" }).click();
+  await expect(studio.getByLabel("De quem")).toHaveValue("convidado-ana-12345678");
+  await expect(studio.locator(".cm-content")).toHaveAttribute("contenteditable", "false");
+  await studio.getByRole("button", { name: /Executar/ }).click();
+  await expect(output).toContainText("isolado");
+  await expect(studio.locator("canvas")).toHaveCount(0);
+
+  // Só o original; só as minhas.
+  await studio.getByRole("button", { name: "Ver apenas original" }).click();
+  await expect(studio.locator("canvas").first()).toBeVisible();
+  await expect(studio.getByRole("tab")).toHaveCount(0);
+  await studio.getByRole("button", { name: "Ver apenas resoluções pessoais" }).click();
+  await expect(studio.getByRole("tab", { name: "Exercício 1" })).toBeVisible();
+  await expect(studio.locator("canvas")).toHaveCount(0);
+
+  // Sair com alterações por guardar: pergunta outra vez.
+  await studio.locator(".cm-content").click();
+  await page.keyboard.type("x = 1");
+  await studio.getByRole("button", { name: "Fechar" }).click();
+  await page
+    .getByRole("dialog", { name: "Guardar os teus exercícios?" })
+    .getByRole("button", { name: "Sair sem guardar" })
+    .click();
+  await expect(studio).toHaveCount(0);
 });

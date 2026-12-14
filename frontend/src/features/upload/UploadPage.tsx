@@ -12,6 +12,7 @@ import {
 } from "../../components/ui";
 import { useApp } from "../../data/context";
 import type { UploadEntry } from "../../data/source";
+import { suggestUploadBundleName } from "../../lib/bundles";
 import {
   filesFromDrop,
   filesFromInput,
@@ -118,6 +119,8 @@ export function UploadPage() {
   const [includeCopies, setIncludeCopies] = useState(false);
   // Por defeito, cada .rar fica guardado inteiro; isto pede para o abrir.
   const [openArchives, setOpenArchives] = useState(false);
+  // «Enviar como conjunto»: o nome do conjunto (null enquanto não se escolhe esta forma).
+  const [bundleName, setBundleName] = useState<string | null>(null);
   const folderInput = useRef<HTMLInputElement>(null);
 
   async function add(files: PickedFile[]) {
@@ -160,14 +163,16 @@ export function UploadPage() {
   );
   const archives = entries.filter((e) => keptWhole(e.relativePath)).length;
 
-  async function send() {
+  async function send(bundle?: string) {
     setSending(true);
     setError(null);
     try {
       await source.upload(entries, newBatchId(), (done, total) => setProgress({ done, total }), {
         openArchives: archives > 0 && openArchives,
+        ...(bundle?.trim() ? { bundle: bundle.trim() } : {}),
       });
       setRows([]);
+      setBundleName(null);
       setSent(true);
       notifyCommit();
     } catch (err) {
@@ -261,10 +266,26 @@ export function UploadPage() {
         <Card
           actions={
             <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => setRows([])}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setRows([]);
+                  setBundleName(null);
+                }}
+              >
                 {t("upload.clear")}
               </Button>
-              <Button onClick={send} disabled={sending || entries.length === 0}>
+              <Button
+                variant="secondary"
+                disabled={sending || entries.length < 2 || bundleName !== null}
+                title={entries.length < 2 ? t("upload.bundle_need_two") : undefined}
+                onClick={() =>
+                  setBundleName(suggestUploadBundleName(entries.map((e) => e.relativePath)))
+                }
+              >
+                {t("upload.send_bundle")}
+              </Button>
+              <Button onClick={() => void send()} disabled={sending || entries.length === 0}>
                 {sending
                   ? progress
                     ? t("upload.sending_progress", progress)
@@ -274,6 +295,38 @@ export function UploadPage() {
             </div>
           }
         >
+          {bundleName !== null && (
+            <form
+              aria-label={t("upload.send_bundle")}
+              className="mb-3 space-y-2 rounded-xl border border-pen/30 bg-pen-soft/40 p-3 text-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void send(bundleName);
+              }}
+            >
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold text-ink-soft">
+                  {t("upload.bundle_name")}
+                </span>
+                <input
+                  className="w-full rounded-lg border border-line-strong bg-white px-2 py-1.5"
+                  value={bundleName}
+                  maxLength={120}
+                  onChange={(e) => setBundleName(e.target.value)}
+                  autoFocus
+                />
+              </label>
+              <p className="text-xs text-muted">{t("upload.bundle_hint")}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={sending || !bundleName.trim()}>
+                  {t("upload.bundle_send", { count: entries.length })}
+                </Button>
+                <Button variant="ghost" disabled={sending} onClick={() => setBundleName(null)}>
+                  {t("common.cancel")}
+                </Button>
+              </div>
+            </form>
+          )}
           <ul className="divide-y divide-line text-sm">
             {rows.map((row) => (
               <li

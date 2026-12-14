@@ -75,6 +75,7 @@ async function verifyRefUpdate(env, fetchImpl, prefix, user, rest, data) {
     head,
     commit,
     compare,
+    userId: user.id,
   });
 }
 
@@ -100,7 +101,7 @@ async function proxy(request, env, fetchImpl, path) {
   if (writing && !canWrite(user)) return fail(403, "so_leitura");
   if (method === "PUT") {
     const file = decodeURIComponent(rest.slice("/contents/".length));
-    if (!pathAllowed(effectiveRole(user), file, await ownerLogin(env, fetchImpl)))
+    if (!pathAllowed(effectiveRole(user), file, await ownerLogin(env, fetchImpl), user.id))
       return fail(403, "fora_do_teu_nivel");
   }
 

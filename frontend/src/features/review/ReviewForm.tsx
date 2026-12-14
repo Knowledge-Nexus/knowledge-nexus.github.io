@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AlsoUnitsPicker } from "../../components/AlsoUnitsPicker";
 import { UnitOptions } from "../../components/UnitOptions";
 import {
   Button,
@@ -15,6 +16,7 @@ import {
 import { useApp } from "../../data/context";
 import { nowIso } from "../../data/source";
 import type { ClassificationField, DocumentRow } from "../../data/types";
+import { alsoUnitsOf, writeAlsoUnits } from "../../lib/alsoUnits";
 import { academicYears, FIELD_VOCAB, type Labels } from "../../lib/labels";
 import { typeColor } from "../../lib/typeColors";
 import type { UnitGroup } from "../../lib/unitGroups";
@@ -41,8 +43,16 @@ export function initialDraft(doc: DocumentRow): Draft {
   return draft;
 }
 
-/** Aplica a correcção ao registo YAML do documento (mesma forma que o Pydantic espera). */
-export function applyCorrection(record: Record<string, unknown>, draft: Draft, login: string) {
+/**
+ * Aplica a correcção ao registo YAML do documento (mesma forma que o Pydantic espera). Com
+ * `also`, grava também as outras cadeiras onde o documento aparece (lista vazia: nenhuma).
+ */
+export function applyCorrection(
+  record: Record<string, unknown>,
+  draft: Draft,
+  login: string,
+  also?: string[],
+) {
   const classification = (record.classification as Record<string, unknown> | undefined) ?? {};
   for (const field of EDITABLE) {
     const raw = draft[field];
@@ -59,6 +69,7 @@ export function applyCorrection(record: Record<string, unknown>, draft: Draft, l
     };
   }
   record.classification = classification;
+  if (also) writeAlsoUnits(record, also, draft.unit, login);
   const review = (record.review as Record<string, unknown> | undefined) ?? {
     status: "open",
     reasons: [],
@@ -180,6 +191,7 @@ export function ReviewForm(props: {
   const { source, login, notifyCommit } = useApp();
   const { doc, labels } = props;
   const [draft, setDraft] = useState<Draft>(() => initialDraft(doc));
+  const [also, setAlso] = useState<string[]>(() => alsoUnitsOf(doc.classification));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -216,7 +228,7 @@ export function ReviewForm(props: {
       const chosen: Draft = Object.fromEntries(visible.map((f) => [f, draft[f]]));
       await source.patchDocument(
         doc.id,
-        (record) => applyCorrection(record, chosen, login),
+        (record) => applyCorrection(record, chosen, login, also.filter(Boolean)),
         `revisão: ${doc.display_name}`,
       );
       notifyCommit();
@@ -285,6 +297,17 @@ export function ReviewForm(props: {
           {visible.map((name) => (
             <div key={name} className={wide(name) ? "col-span-2" : ""}>
               {field(name)}
+              {name === "unit" && (
+                <div className="mt-2">
+                  <AlsoUnitsPicker
+                    value={also}
+                    onChange={setAlso}
+                    primary={draft.unit}
+                    groups={labels.unitGroups}
+                    label={labels.unit}
+                  />
+                </div>
+              )}
             </div>
           ))}
         </div>

@@ -21,6 +21,15 @@ import {
 import { sha256Hex } from "../lib/files";
 import { guestTrailer } from "../lib/invite";
 import { slugify } from "../lib/normalize";
+import {
+  type OtherPractice,
+  PRACTICE_DIR,
+  type PracticeFile,
+  parsePractice,
+  readLocalPractice,
+  stringifyPractice,
+  writeLocalPractice,
+} from "../lib/practice";
 import { needsProcessing } from "../lib/processing";
 import { type Capabilities, FULL, READ_AND_DOWNLOAD, rankCapabilities, writes } from "../lib/ranks";
 import type { AccountSession } from "./accounts";
@@ -125,6 +134,17 @@ export interface UploadEntry {
 export interface UploadOptions {
   /** Abrir os arquivos que se guardariam inteiros (o .rar) e tratar cada ficheiro. */
   openArchives?: boolean;
+  /** «Enviar como conjunto»: o nome do conjunto onde ficam todos os ficheiros do envio. */
+  bundle?: string;
+}
+
+/** O conteúdo de `.nexus-opcoes.yaml` (nada quando não há opções). */
+export function uploadOptionsYaml(options: UploadOptions): string | null {
+  const data: Record<string, unknown> = {};
+  if (options.openArchives) data.open_archives = true;
+  const bundle = options.bundle?.trim();
+  if (bundle) data.bundle = bundle;
+  return Object.keys(data).length ? YAML.stringify(data) : null;
 }
 
 export const UPLOAD_OPTIONS_FILE = ".nexus-opcoes.yaml";
@@ -144,6 +164,13 @@ export interface DataSource {
   /** As marcas de leitura de quem tem a sessão aberta (só dessa pessoa). */
   annotations(docId: string): Promise<AnnotationFile | null>;
   saveAnnotations(file: AnnotationFile): Promise<void>;
+  /** As resoluções do modo de programação de quem tem a sessão aberta. */
+  practice(docId: string): Promise<PracticeFile | null>;
+  /** As resoluções ficam só neste browser ou na conta (quem só pode ver, material público). */
+  readonly savesPracticeLocally: boolean;
+  savePractice(file: PracticeFile): Promise<void>;
+  /** As resoluções das outras pessoas com acesso (vazio no material público). */
+  otherPractice(docId: string): Promise<OtherPractice[]>;
   upload(
     entries: UploadEntry[],
     batch: string,
@@ -443,6 +470,104 @@ export class GitHubDataSource implements DataSource {
     );
   }
 
+  /**
+   * O nome do ficheiro das resoluções de quem tem a sessão aberta: o login do dono, o código
+   * de acesso (nome + início do SHA-256 do token) ou a conta.
+   */
+  get practiceWho(): string {
+    if (this.account) return `conta-${this.account.user.id}`;
+    if (!this.guest) return this.login;
+    return `convidado-${this.annotationsDir.split("/").at(-1)}`;
+  }
+
+  get savesPracticeLocally(): boolean {
+    return this.viewOnly;
+  }
+
+  private get practiceAuthor(): string {
+    if (this.account) return this.account.user.name;
+    if (this.guest) return guestName(this.guest);
+    return this.login;
+  }
+
+  private practicePath(docId: string): string {
+    return `${PRACTICE_DIR}/${docId}/${this.practiceWho}.json`;
+  }
+
+  private get practiceLocalKey(): string {
+    return `nexus.programar.${this.repo.owner}/${this.repo.name}.${this.practiceWho}`;
+  }
+
+  async practice(docId: string): Promise<PracticeFile | null> {
+    // Quem não grava no repositório: na conta (Observador, Leitor) ou só neste browser.
+    if (this.viewOnly) {
+      if (this.account)
+        return parsePractice(
+          await this.account.api.marks(this.account.token, `programar.${docId}`),
+        );
+      return readLocalPractice(`${this.practiceLocalKey}.${docId}`);
+    }
+    try {
+      return parsePractice(
+        await this.client.rawText(
+          this.repo.owner,
+          this.repo.name,
+          this.practicePath(docId),
+          this.repo.branch,
+        ),
+      );
+    } catch (error) {
+      if (error instanceof GitHubError && error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async savePractice(file: PracticeFile): Promise<void> {
+    const signed: PracticeFile = { ...file, author: this.practiceAuthor, updated_at: nowIso() };
+    if (this.viewOnly) {
+      if (this.account) {
+        await this.account.api.saveMarks(
+          this.account.token,
+          `programar.${file.document}`,
+          stringifyPractice(signed),
+        );
+        return;
+      }
+      writeLocalPractice(`${this.practiceLocalKey}.${file.document}`, signed);
+      return;
+    }
+    await this.commit(
+      [{ path: this.practicePath(file.document), content: stringifyPractice(signed) }],
+      `resoluções: ${file.document}`,
+    );
+  }
+
+  async otherPractice(docId: string): Promise<OtherPractice[]> {
+    const dir = `${PRACTICE_DIR}/${docId}`;
+    const mine = `${this.practiceWho}.json`;
+    const entries = (
+      await this.client.listDir(this.repo.owner, this.repo.name, dir, this.repo.branch)
+    ).filter((e) => e.type === "file" && e.name.endsWith(".json") && e.name !== mine);
+    const files = await Promise.all(
+      entries.map(async (entry) => {
+        const text = await this.client
+          .rawText(this.repo.owner, this.repo.name, `${dir}/${entry.name}`, this.repo.branch)
+          .catch(() => null);
+        const file = parsePractice(text);
+        return file && file.pages.length > 0
+          ? [{ who: entry.name.replace(/\.json$/, ""), file }]
+          : [];
+      }),
+    );
+    return files
+      .flat()
+      .sort(
+        (a, b) =>
+          (a.file.author || a.who).localeCompare(b.file.author || b.who, "pt") ||
+          a.who.localeCompare(b.who),
+      );
+  }
+
   async upload(
     entries: UploadEntry[],
     batch: string,
@@ -450,8 +575,9 @@ export class GitHubDataSource implements DataSource {
     options: UploadOptions = {},
   ): Promise<string> {
     const base = `deposito/${this.login}/${batch}`;
-    const extra: Change[] = options.openArchives
-      ? [{ path: `${base}/${UPLOAD_OPTIONS_FILE}`, content: "open_archives: true\n" }]
+    const optionsYaml = uploadOptionsYaml(options);
+    const extra: Change[] = optionsYaml
+      ? [{ path: `${base}/${UPLOAD_OPTIONS_FILE}`, content: optionsYaml }]
       : [];
     if (entries.length >= LOTE_MIN_FILES) {
       const changes = [...(await buildLotes(entries, base)), ...extra];

@@ -29,7 +29,7 @@ from nexus.domain.documents import (
 from nexus.pipeline import layout
 from nexus.pipeline.filetypes import Category, category_of
 
-INHERITED_FIELDS = ("unit", "document_type", "academic_year", "assessment_type",
+INHERITED_FIELDS = ("unit", "also_units", "document_type", "academic_year", "assessment_type",
                     "exam_season", "assessment_number", "date", "role", "solution_origin")
 INHERITED = "bundle.inherited"
 MAX_MEMBERS = 20
@@ -65,6 +65,12 @@ def folder_name(folder: str) -> str:
 
 def bundle_id(owner: str, folder: str) -> str:
     return "pasta-" + hashlib.sha256(f"{owner}\0{folder}".encode()).hexdigest()[:12]
+
+
+def upload_bundle_id(owner: str, batch: str | None) -> str:
+    """O conjunto de um envio «como conjunto»: o mesmo para todos os ficheiros do lote, mesmo
+    que o motor os receba em execuções diferentes (aos bocados)."""
+    return "envio-" + hashlib.sha256(f"{owner}\0{batch or ''}".encode()).hexdigest()[:12]
 
 
 @dataclass(frozen=True)

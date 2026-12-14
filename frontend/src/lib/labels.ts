@@ -49,6 +49,10 @@ export function useLabels(meta: MetaIndex | null): Labels {
     const value = (field: ClassificationField, raw: unknown) => {
       if (raw === null || raw === undefined || raw === "") return i18n.t("common.none");
       if (field === "unit") return unit(String(raw));
+      if (field === "also_units") {
+        const keys = (Array.isArray(raw) ? raw : [raw]).map(String).filter(Boolean);
+        return keys.length ? keys.map(unit).join(", ") : i18n.t("common.none");
+      }
       if (field === "date" && /^\d{4}-\d{2}-\d{2}$/.test(String(raw))) {
         const [y, m, d] = String(raw).split("-");
         return `${d}/${m}/${y}`;

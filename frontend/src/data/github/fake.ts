@@ -145,8 +145,23 @@ export class FakeGitHub {
     if (rest.startsWith("/contents/") && method === "GET") {
       const file = rest.slice("/contents/".length);
       const ref = url.searchParams.get("ref") ?? "main";
-      const content = (repo.branches[ref] ?? this.commitTrees.get(ref)?.snapshot)?.[file];
-      if (!content) return json(404, { message: "Not Found" });
+      const files = repo.branches[ref] ?? this.commitTrees.get(ref)?.snapshot;
+      const content = files?.[file];
+      if (!content) {
+        // Uma pasta: a lista do primeiro nível (como a API de conteúdos do GitHub).
+        const prefix = `${file.replace(/\/$/, "")}/`;
+        const names = new Map<string, string>();
+        for (const path of Object.keys(files ?? {})) {
+          if (!path.startsWith(prefix)) continue;
+          const [first, ...more] = path.slice(prefix.length).split("/");
+          names.set(first!, more.length ? "dir" : "file");
+        }
+        if (names.size === 0) return json(404, { message: "Not Found" });
+        return json(
+          200,
+          [...names].sort().map(([name, type]) => ({ name, path: `${prefix}${name}`, type })),
+        );
+      }
       return new Response(content.slice(), { status: 200 });
     }
     if (rest.startsWith("/contents/") && method === "PUT") {

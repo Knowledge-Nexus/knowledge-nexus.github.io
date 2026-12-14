@@ -30,6 +30,8 @@ class DepositItem:
     files: list[str] = field(default_factory=list)
     # O envio pediu para abrir os arquivos que se guardariam inteiros (`archives.keep_whole`).
     open_archives: bool = False
+    # O envio pediu para juntar os ficheiros num conjunto com este nome («Enviar como conjunto»).
+    bundle: str | None = None
 
     @property
     def path(self) -> Path:
@@ -46,6 +48,7 @@ class DepositItem:
         return prefix + (self.rel or ".")
 
 
+BUNDLE_NAME_MAX = 120
 _PART_RE = re.compile(re.escape(PART_MARK) + r"\d{4}$")
 
 
@@ -78,9 +81,13 @@ def _batch_items(login: str, batch: str | None, base: Path, files: list[str],
                  settings: CodeProjectSettings, junk: list[Path]) -> list[DepositItem]:
     files, options = _batch_options(base, files)
     items = _items_of(login, batch, base, files, settings, junk)
-    if options.get("open_archives") is True:
-        for item in items:
+    bundle = options.get("bundle")
+    name = " ".join(bundle.split())[:BUNDLE_NAME_MAX] if isinstance(bundle, str) else ""
+    for item in items:
+        if options.get("open_archives") is True:
             item.open_archives = True
+        if name:
+            item.bundle = name
     return items
 
 

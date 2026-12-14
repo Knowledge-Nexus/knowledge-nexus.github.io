@@ -25,6 +25,8 @@ export const CLASSIFICATION_FIELDS = [
   "variant",
   // Nome dado pelo dono (lápis no título do documento); o motor nunca o define.
   "title",
+  // Outras cadeiras onde o documento também aparece (lista de chaves); só o dono as escolhe.
+  "also_units",
 ] as const;
 export type ClassificationField = (typeof CLASSIFICATION_FIELDS)[number];
 

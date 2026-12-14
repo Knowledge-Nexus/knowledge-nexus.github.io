@@ -217,7 +217,13 @@ export class MetaIndex {
       bind[key] = value;
     };
     add("owner = :owner", ":owner", filter.owner);
-    add("unit = :unit", ":unit", filter.unit);
+    // A cadeira principal ou uma das outras onde o dono também o guardou (`also_units`).
+    add(
+      `(unit = :unit OR EXISTS (SELECT 1 FROM json_each(classification, '$.also_units.value')
+        WHERE value = :unit))`,
+      ":unit",
+      filter.unit,
+    );
     add("course = :course", ":course", filter.course);
     add("document_type = :type", ":type", filter.documentType);
     add("academic_year = :year", ":year", filter.academicYear);
@@ -305,11 +311,19 @@ export class MetaIndex {
 
   /** Nº de documentos arrumados por cadeira (e total, incluindo os por arrumar). */
   unitStats(owner: string): Map<string, { filed: number; total: number }> {
+    // Um documento guardado também noutra cadeira (`also_units`) conta nas duas.
+    const base = `owner = :owner AND kind <> 'archive' AND duplicate_of IS NULL
+       AND status <> 'removed'`;
     const rows = this.db.all<{ unit: string; filed: number; total: number }>(
       `SELECT unit, sum(status IN ('filed', 'enriched', 'reviewed')) AS filed, count(*) AS total
-       FROM documents WHERE owner = ? AND kind <> 'archive' AND duplicate_of IS NULL AND unit IS NOT NULL
-       AND status <> 'removed' GROUP BY unit`,
-      [owner],
+       FROM (
+         SELECT unit, status FROM documents WHERE ${base} AND unit IS NOT NULL
+         UNION ALL
+         SELECT j.value AS unit, status
+         FROM documents, json_each(documents.classification, '$.also_units.value') AS j
+         WHERE ${base} AND j.value IS NOT coalesce(documents.unit, '')
+       ) GROUP BY unit`,
+      { ":owner": owner },
     );
     return new Map(rows.map((r) => [r.unit, { filed: r.filed, total: r.total }]));
   }
